@@ -106,7 +106,7 @@ const gs=()=>[C.meta1,C.meta2].filter(Boolean);
 let per=0,sel=null,G=null;
 const imc=kg=>Math.round(kg/(C.altura/100)**2*10)/10,cat=v=>v<18.5?'baixo peso':v<25?'peso normal':v<30?'excesso de peso':'obesidade';
 function drawI(){const s=$('chi'),W=s.clientWidth,H=290;if(!W)return;
- if(!C.altura){$('tipi').textContent='';s.innerHTML='<text x="0" y="30">Escreve a altura em "Metas e dados".</text>';return}
+ if(!C.altura){$('tipi').textContent='';s.innerHTML='';return}
  if(!G){$('tipi').textContent='';s.innerHTML=`<text x="0" y="30">${P.length?'Sem pesos neste período.':'O gráfico aparece com o primeiro peso.'}</text>`;return}
  const{Q,X,day,from,end}=G,I=kg=>kg/(C.altura/100)**2,vs=Q.map(p=>I(p.kg)),hi=Math.ceil(Math.max(...vs,...gs().map(I),25)+.3),lo=Math.floor(Math.min(...vs,...gs().map(I))-.3),L=28,R=W-62,Y=v=>14+(hi-v)/(hi-lo)*(H-62);
  const st=[1,2,5,10].find(n=>(hi-lo)/n<=8)||20;let o='';
@@ -198,6 +198,9 @@ $('fc').onsubmit=async e=>{e.preventDefault();const M=$('cmsg');if(off(M))return
  if(!(v.altura>=120&&v.altura<=230)||!(v.un===''||v.un>0)||Number.isNaN(v.mg)||!(v.meta1>v.meta2)){M.textContent='Revê os valores. A 1.ª meta tem de ser maior do que a 2.ª.';return}
  if(v.meta2<min){M.textContent=`Para a tua altura, abaixo de ${nf(min,0)} kg é peso a menos. Escolhe uma meta acima.`;return}
  try{await db.doc('config/plano').set(v);M.textContent='Dados guardados.'}catch{M.textContent='Não ficou guardado. Tenta de novo.'}};
+$('fh').onsubmit=async e=>{e.preventDefault();const v=num($('alt').value);
+ if(!(v>=120&&v<=230)){$('hmsg').textContent='Escreve a altura em cm, entre 120 e 230.';$('alt').focus();return}
+ try{await db.doc('config/plano').set({...C,altura:v});toast('Altura guardada.')}catch{$('hmsg').textContent='Não ficou guardado. Tenta de novo.'}};
 $('copy').onclick=async()=>{const t=['Data\tMomento\tPeso (kg)\tNota',...P.map(p=>[p.data,nome[p.momento],nf(p.kg),p.nota||''].join('\t')),'','Toma'+(C.med?' '+C.med:'')+'\tUnidades',...[...T].sort((a,b)=>a.data<b.data?-1:1).map(t=>t.data+'\t'+(t.estado==='falhada'?'não tomada':t.un?nf(t.un):'tomada')),'',['Análises',...M.map(m=>m[1]+' ('+m[2]+')')].join('\t'),...A.map(a=>[a.data,...M.map(m=>typeof a[m[0]]==='number'?nf(a[m[0]],1):'')].join('\t')),'','Corrida\tkm\tTempo\tRitmo (/km)\tFC média (bpm)',...K.map(k=>[k.data,nf(k.km),dur(k.seg),dur(k.seg/k.km),k.fc||''].join('\t'))].join('\n');
  try{await navigator.clipboard.writeText(t);toast('Copiado. Podes colar numa mensagem.')}catch{toast('Este ecrã não deixou copiar.')}};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){defaults();render()}});
@@ -210,7 +213,7 @@ let B=vazio();
 const ler=()=>{try{const x=JSON.parse(localStorage.getItem(CHAVE));return x?limpar(x).dados:null}catch{return null}};
 const gravar=x=>{localStorage.setItem(CHAVE,JSON.stringify(x));B=x;mostrar()};
 function mostrar(){const l=c=>Object.entries(B[c]).map(([id,r])=>({...r,id}));
- ready=1;P=l('pesos');T=l('tomas');A=l('analises');K=l('corridas');C={...C0,...B.config.plano};fillC();render();analises()}
+ ready=1;P=l('pesos');T=l('tomas');A=l('analises');K=l('corridas');C={...C0,...B.config.plano};$('fh').hidden=!!C.altura;$('chi').style.display=C.altura?'':'none';fillC();render();analises()}
 db={doc:p=>{const[c,id]=p.split('/');return{
  async set(v){gravar({...B,[c]:{...B[c],[id]:v}})},
  async delete(){const{[id]:_,...r}=B[c];gravar({...B,[c]:r})}}}};
