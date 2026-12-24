@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tarefas</title>
+<meta name="description" content="Lista de tarefas simples, que funciona sem internet.">
+<meta name="theme-color" content="#f4f6f4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111715" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>Tarefas</h1>
+    <p id="resumo" aria-live="polite"></p>
+  </header>
+
+  <form id="form" autocomplete="off">
+    <label class="sr" for="texto">Nova tarefa</label>
+    <input id="texto" type="text" maxlength="200" placeholder="O que tens para fazer?" enterkeyhint="done" required>
+    <div class="linha">
+      <label>Categoria
+        <select id="categoria">
+          <option>Pessoal</option><option>Casa</option><option>Trabalho</option><option>Compras</option>
+        </select>
+      </label>
+      <label>Data (opcional)
+        <input id="data" type="date">
+      </label>
+    </div>
+    <button type="submit" class="principal">Adicionar</button>
+  </form>
+
+  <div class="filtros" role="group" aria-label="Filtrar tarefas">
+    <button type="button" data-filtro="porfazer" aria-pressed="true">Por fazer</button>
+    <button type="button" data-filtro="feitas" aria-pressed="false">Feitas</button>
+    <button type="button" data-filtro="todas" aria-pressed="false">Todas</button>
+  </div>
+
+  <ul id="lista"></ul>
+  <p id="vazio" hidden></p>
+</main>
+<div id="aviso" role="status" hidden><span></span><button type="button">Anular</button></div>
+<script src="app.js"></script>
+</body>
+</html>
