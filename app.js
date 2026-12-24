@@ -131,3 +131,24 @@ window.addEventListener('storage', (e) => { if (e.key === CHAVE) { tarefas = ler
 
 mostrar();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+
+// Atualização automática: ao voltar à app, compara os ficheiros publicados com
+// os que estão abertos e recarrega se houver uma versão nova. As tarefas mantêm-se.
+async function versao() {
+  const partes = await Promise.all(['./', 'app.js', 'style.css'].map(async (f) => {
+    const r = await fetch(f, { cache: 'no-cache' });
+    if (!r.ok) throw new Error(f);
+    return r.text();
+  }));
+  return partes.join('');
+}
+let versaoAberta = versao().catch(() => null);
+document.addEventListener('visibilitychange', async () => {
+  if (document.hidden) return;
+  const aberta = await versaoAberta;
+  const nova = await versao().catch(() => null);
+  if (!nova) return;
+  if (!aberta) versaoAberta = Promise.resolve(nova);
+  // Não interrompe quem está a escrever; tenta de novo na próxima vez.
+  else if (nova !== aberta && !$('#texto').value) location.reload();
+});
