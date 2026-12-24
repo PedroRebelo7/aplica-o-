@@ -13,7 +13,7 @@ const fd=(s,o={day:'numeric',month:'short'})=>D(s).toLocaleDateString('pt-PT',o)
 const today=()=>iso(new Date());
 const nome={deitar:'ao deitar',levantar:'ao levantar'};
 const C0={meta1:'',meta2:'',altura:'',un:'',mg:'',med:''};
-let db=null,A=[],aEdit=null,K=[],kEdit=null,P=[],T=[],C={...C0},ready=0,edit=null,dT=false,mT=false,tT=false,timer;
+let db=null,A=[],aEdit=null,aPdf=false,K=[],kEdit=null,P=[],T=[],C={...C0},ready=0,edit=null,dT=false,mT=false,tT=false,timer;
 const ord=p=>D(p.data).getTime()+(p.momento==='deitar'?.45:-.2)*DAY;
 
 function toast(t,undo){const e=$('toast');e.hidden=false;e.querySelector('span').textContent=t;const b=e.querySelector('button');b.hidden=!undo;b.onclick=async()=>{e.hidden=true;try{await undo()}catch{toast('Não foi possível anular.')}};clearTimeout(timer);timer=setTimeout(()=>e.hidden=true,8000)}
@@ -173,19 +173,42 @@ $('hist').onclick=e=>{const b=e.target.closest('button');if(!b)return;const p=P.
  if(b.dataset.dp){if(edit===p.id)stop();return del('pesos',p)}
  edit=p.id;$(p.momento==='deitar'?'mdeitar':'mlevantar').checked=true;$('kg').value=nf(p.kg).replace(/\s/g,'');$('dia').value=p.data;$('nota').value=p.nota||'';
  $('ft').textContent='Editar peso';$('save').textContent='Guardar alteração';$('cancel').hidden=false;$('ft').scrollIntoView();$('kg').focus({preventScroll:true})};
-function astop(){aEdit=null;$('fa').reset();$('at').textContent='Acrescentar análises';$('acancel').hidden=$('anota').hidden=true}
+function astop(){aEdit=null;aPdf=false;$('apdfr').hidden=true;$('apdfm').textContent='';$('fa').reset();$('at').textContent='Acrescentar análises';$('acancel').hidden=$('anota').hidden=true}
 $('acancel').onclick=()=>{astop();$('amsg').textContent=''};
 $('col').onclick=e=>{const d=e.target.dataset,a=A.find(x=>x.id===(d.ae||d.ad));if(!a)return;if(d.ad){if(aEdit===a.id)astop();return del('analises',a)}
- aEdit=a.id;$('adia').value=a.data.length===10?a.data:'';$('anota').hidden=a.data.length===10;$('anota').textContent=`Só tenho "${da(a.data,1)}". Indica o dia exato se o souberes.`;
+ astop();$('amsg').textContent='';aEdit=a.id;$('adia').value=a.data.length===10?a.data:'';$('anota').hidden=a.data.length===10;$('anota').textContent=`Só tenho "${da(a.data,1)}". Indica o dia exato se o souberes.`;
  for(const[k]of M)$('a_'+k).value=typeof a[k]==='number'?String(a[k]).replace('.',','):'';$('at').textContent='Editar análises';$('acancel').hidden=false;$('da').open=true;$('at').scrollIntoView()};
 $('fa').onsubmit=async e=>{e.preventDefault();const m=$('amsg');if(off(m))return;const was=aEdit&&A.find(a=>a.id===aEdit),data=$('adia').value||(was&&was.data.length<10?was.data:'');
  if(!data||data>today()){m.textContent='Indica a data da colheita.';return}
  const v={data};for(const[k,n,,lo,hi]of M){const t=$('a_'+k).value.trim();if(!t)continue;const x=num(t);if(!(x>=lo&&x<=hi)){m.textContent=`Revê o valor de ${n}.`;$('a_'+k).focus();return}v[k]=x}
  if(Object.keys(v).length<2){m.textContent='Escreve pelo menos um valor.';return}
- if(v.nhdl===undefined&&v.ct&&v.hdl&&v.ct>v.hdl)v.nhdl=Math.round((v.ct-v.hdl)*10)/10;
- const old=A.find(a=>a.id===data);if(old&&(!was||was.id!==data)){m.textContent='Já há uma colheita nessa data. Edita-a em "Colheitas guardadas".';return}
+ if(!aPdf&&v.nhdl===undefined&&v.ct&&v.hdl&&v.ct>v.hdl)v.nhdl=Math.round((v.ct-v.hdl)*10)/10;
+ const old=A.find(a=>a.id===data);if(old&&was&&was.id!==data){m.textContent='Já há uma colheita nessa data. Edita-a em "Colheitas guardadas".';return}
+ if(old&&!was){const li=o=>M.filter(([k])=>typeof o[k]==='number').map(([k,n,u])=>`${n}: ${nf(o[k],1)} ${u}`).join('\n'),falta=M.filter(([k])=>typeof old[k]==='number'&&v[k]===undefined).map(x=>x[1]);
+  if(!confirm(`Já há análises de ${da(data,1)}:\n${li(old)}\n\nSubstituir por:\n${li(v)}`+(falta.length?`\n\nDeixas de ter: ${falta.join(', ')}.`:''))){m.textContent='Nada foi alterado. As análises que já tinhas nessa data mantêm-se.';return}}
  try{await db.doc('analises/'+data).set(v);if(was&&was.id!==data)await db.doc('analises/'+was.id).delete();m.textContent='';astop();
-  toast('Análises guardadas.',async()=>{if(was)await db.doc('analises/'+was.id).set(strip(was));if(!was||was.id!==data)await db.doc('analises/'+data).delete()})}catch{m.textContent='Não ficou guardado. Tenta de novo.'}};
+  toast('Análises guardadas.',async()=>{if(old&&!was)return db.doc('analises/'+data).set(strip(old));if(was)await db.doc('analises/'+was.id).set(strip(was));if(!was||was.id!==data)await db.doc('analises/'+data).delete()})}catch{m.textContent='Não ficou guardado. Tenta de novo.'}};
+// Importar PDF: preenche o formulário; só "Guardar análises" é que guarda.
+$('apdf').onclick=()=>$('apdff').click();
+$('apdff').onchange=async()=>{const f=$('apdff').files[0],m=$('apdfm');if(!f)return;
+ const fim=t=>{m.textContent=t};$('apdf').disabled=true;m.textContent='A ler o PDF…';
+ try{const{lerPdf}=await import('./analises-pdf.mjs'),r=await lerPdf(f),q=M.filter(([k])=>r.valores[k]!==undefined);
+  if(r.digitalizado)return fim('Este PDF é uma digitalização, sem texto que se possa ler. Escreve os valores à mão em "Acrescentar análises".');
+  const av=M.filter(([k])=>r.avisos[k]).map(([k,n])=>`${n}: ${r.avisos[k]}. Ficou em branco.`);
+  for(const x of[...q])if(!(r.valores[x[0]]>=x[3]&&r.valores[x[0]]<=x[4])){q.splice(q.indexOf(x),1);av.push(`${x[1]}: li ${nf(r.valores[x[0]])} ${x[2]}, que não parece possível. Ficou em branco.`)}
+  if(!q.length)return fim(['Não encontrei valores que possa preencher neste PDF.',...av,r.semTexto?`Páginas sem texto, que não foram lidas: ${r.semTexto} de ${r.paginas}.`:''].join(' ').trim());
+  if([...$('fa').elements].some(e=>e.value)&&!confirm('O formulário das análises já tem dados. Substituir pelos do PDF?'))return fim('');
+  astop();$('amsg').textContent='';aPdf=true;for(const[k]of q)$('a_'+k).value=String(r.valores[k]).replace('.',',');
+  const futura=r.data&&r.data>today();if(r.data&&!futura)$('adia').value=r.data;
+  const nada=M.filter(([k])=>r.valores[k]===undefined&&!r.avisos[k]).map(x=>x[1]);
+  if(futura)av.unshift('A data da colheita no PDF está no futuro. Indica-a tu.');else if(!r.data)av.unshift(r.datas>1?'Há mais do que uma data de colheita no PDF. Indica a certa.':'Não encontrei a data da colheita. Indica-a tu.');
+  if(r.valores.gli!==undefined&&!r.jejum)av.push('Glicemia: o PDF não diz que foi em jejum. Apaga o valor se não foi.');
+  if(nada.length)av.push(`Não encontrei: ${nada.join(', ')}.`);
+  if(r.semTexto)av.push(`Páginas sem texto, que não foram lidas: ${r.semTexto} de ${r.paginas}.`);
+  $('apdfr').innerHTML=['Compara com o PDF antes de guardar. Ainda nada foi guardado.',...av].map(t=>`<p>${esc(t)}</p>`).join('');$('apdfr').hidden=false;
+  fim('');$('at').textContent='Confirmar análises do PDF';$('acancel').hidden=false;$('da').open=true;$('at').scrollIntoView()
+ }catch(e){fim(e?.name==='PasswordException'?'Este PDF está protegido com palavra-passe. Guarda uma cópia sem palavra-passe e tenta de novo.':e?.name==='InvalidPDFException'?'Este ficheiro não é um PDF válido ou está danificado.':'Não foi possível ler este PDF. Tenta de novo.')}
+ finally{$('apdf').disabled=false;$('apdff').value=''}};
 async function toma(data,estado,un){const o=T.find(t=>t.id===data);try{await db.doc('tomas/'+data).set({data,estado,un});toast(estado==='tomada'?'Toma registada.':'Marcada como não tomada.',()=>o?db.doc('tomas/'+data).set(strip(o)):db.doc('tomas/'+data).delete());return true}catch{toast('Não ficou guardado. Tenta de novo.')}}
 $('tomas').onclick=e=>{const d=e.target.dataset;if(d.ok)toma(d.ok,'tomada',C.un);else if(d.no)toma(d.no,'falhada',0);else if(d.dt){const t=T.find(x=>x.id===d.dt);if(t)del('tomas',t)}};
 $('ft2').onsubmit=async e=>{e.preventDefault();const M=$('tmsg');if(off(M))return;defaults();const u=num($('tun').value),d=$('tdia').value;

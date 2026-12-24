@@ -93,7 +93,12 @@
 <h2>Análises</h2>
 <div id="ans"></div>
 <p class="dim" style="margin-top:8px">Referências gerais para adultos. O teu objetivo de LDL depende do risco cardiovascular e é definido pela médica. Com diabetes costuma ser mais baixo.</p>
+<div class="btns" style="margin-top:18px"><button type="button" class="go" id="apdf">Importar PDF</button></div>
+<input type="file" id="apdff" accept="application/pdf,.pdf" aria-label="PDF das análises" hidden>
+<p class="dim" style="margin-top:8px">O PDF é lido neste telemóvel e não é enviado para lado nenhum.</p>
+<div id="apdfm" role="status"></div>
 <details id="da"><summary id="at">Acrescentar análises</summary><form id="fa" novalidate>
+<div id="apdfr" class="wide" role="status" hidden></div>
 <label class="wide">Data da colheita<input type="date" id="adia"></label><p class="wide dim" id="anota" hidden></p>
 <label>Glicemia em jejum, mg/dL<input id="a_gli" inputmode="decimal"></label><label>HbA1c, %<input id="a_a1c" inputmode="decimal"></label>
 <label>Colesterol total, mg/dL<input id="a_ct" inputmode="decimal"></label><label>LDL, mg/dL<input id="a_ldl" inputmode="decimal"></label>

@@ -149,13 +149,13 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
 
 function aEscrever() {
   return document.activeElement?.closest('#fc') ||
-    [...document.querySelectorAll('#texto, #kg, #nota, #alt, #dados, #fk input, #fa input')].some((c) => c.value);
+    [...document.querySelectorAll('#texto, #kg, #nota, #alt, #dados, #fk input, #fa input, #apdff')].some((c) => c.value);
 }
 
 // Atualização automática: ao voltar à app, compara os ficheiros publicados com
 // os que estão abertos e recarrega se houver uma versão nova. As tarefas mantêm-se.
 async function versao() {
-  const partes = await Promise.all(['./', 'app.js', 'saude.js', 'style.css'].map(async (f) => {
+  const partes = await Promise.all(['./', 'app.js', 'saude.js', 'analises-pdf.mjs', 'style.css'].map(async (f) => {
     const r = await fetch(f, { cache: 'no-cache' });
     if (!r.ok) throw new Error(f);
     return r.text();
