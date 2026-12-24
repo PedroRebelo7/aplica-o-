@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Global Health</title>
-<meta name="description" content="Lista de tarefas simples, que funciona sem internet.">
+<meta name="description" content="Registo de peso e lista de tarefas, que funciona sem internet.">
 <meta name="theme-color" content="#f4f6f4" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#111715" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest">
@@ -14,11 +14,80 @@
 </head>
 <body>
 <main>
-  <header>
-    <h1>Global Health</h1>
-    <p id="resumo" aria-live="polite"></p>
-  </header>
+  <h1>Global Health</h1>
+  <nav aria-label="Secções">
+    <button type="button" data-ecra="peso" aria-current="page">Peso</button>
+    <button type="button" data-ecra="tarefas">Tarefas</button>
+  </nav>
 
+  <section id="peso" aria-label="Peso">
+    <div class="destaque" aria-live="polite">
+      <p id="peso-valor"></p>
+      <p id="peso-quando"></p>
+      <p id="peso-meta"></p>
+      <p id="peso-diferenca"></p>
+    </div>
+
+    <form id="form-peso" autocomplete="off" novalidate>
+      <label>Peso em kg
+        <input id="kg" type="text" inputmode="decimal" maxlength="6" enterkeyhint="done" aria-describedby="kg-erro">
+      </label>
+      <div class="linha">
+        <label>Momento
+          <select id="momento"><option value="0">Ao levantar</option><option value="1">Ao deitar</option></select>
+        </label>
+        <label>Dia
+          <input id="dia-peso" type="date">
+        </label>
+      </div>
+      <p id="kg-erro" class="erro" role="alert" hidden></p>
+      <button type="submit" class="principal">Registar peso</button>
+      <button type="button" id="anular-peso" class="secundario" hidden>Anular o último registo</button>
+    </form>
+
+    <div id="grafico" hidden>
+      <h2>Últimos 60 dias</h2>
+      <p class="legenda"><span><i class="k0"></i>Ao levantar</span><span><i class="k1"></i>Ao deitar</span><span id="k-meta"><i class="km"></i>Meta</span></p>
+      <p id="leitura"></p>
+      <div id="curva" tabindex="0" role="img"></div>
+    </div>
+
+    <div id="historico" hidden>
+      <h2>Registos por dia</h2>
+      <table>
+        <thead><tr><th scope="col">Dia</th><th scope="col">Ao levantar</th><th scope="col">Ao deitar</th></tr></thead>
+        <tbody id="dias"></tbody>
+      </table>
+      <button type="button" id="ver-todos" class="secundario" hidden>Ver todos</button>
+    </div>
+
+    <details>
+      <summary>Metas ao deitar</summary>
+      <form id="form-metas" autocomplete="off" novalidate>
+        <div class="linha">
+          <label>Primeira meta (kg)<input id="meta1" type="text" inputmode="decimal" maxlength="6"></label>
+          <label>Segunda meta (kg)<input id="meta2" type="text" inputmode="decimal" maxlength="6"></label>
+        </div>
+        <p id="metas-estado" role="status"></p>
+        <button type="submit" class="principal">Guardar metas</button>
+      </form>
+    </details>
+
+    <details>
+      <summary>Importar ou copiar dados</summary>
+      <form id="form-dados" autocomplete="off">
+        <label>Cola aqui os teus dados
+          <textarea id="dados" rows="6" spellcheck="false" placeholder="metas 70 68&#10;2026-01-31 levantar 72,4&#10;2026-01-31 deitar 73"></textarea>
+        </label>
+        <p id="dados-estado" role="status"></p>
+        <button type="submit" class="principal">Importar</button>
+        <button type="button" id="copiar" class="secundario">Copiar os meus dados</button>
+      </form>
+    </details>
+  </section>
+
+  <section id="tarefas" aria-label="Tarefas" hidden>
+    <p id="resumo" aria-live="polite"></p>
   <form id="form" autocomplete="off">
     <label class="sr" for="texto">Nova tarefa</label>
     <input id="texto" type="text" maxlength="200" placeholder="O que tens para fazer?" enterkeyhint="done" required>
@@ -43,8 +112,10 @@
 
   <ul id="lista"></ul>
   <p id="vazio" hidden></p>
+  </section>
 </main>
 <div id="aviso" role="status" hidden><span></span><button type="button">Anular</button></div>
 <script src="app.js"></script>
+<script src="peso.js"></script>
 </body>
 </html>

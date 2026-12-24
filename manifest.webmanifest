@@ -1,7 +1,7 @@
 {
   "name": "Global Health",
   "short_name": "Global Health",
-  "description": "Lista de tarefas simples, que funciona sem internet.",
+  "description": "Registo de peso e lista de tarefas, que funciona sem internet.",
   "lang": "pt-PT",
   "id": "./",
   "start_url": "./",

@@ -129,13 +129,25 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) most
 // Mantém iguais as tarefas se a app estiver aberta em dois sítios.
 window.addEventListener('storage', (e) => { if (e.key === CHAVE) { tarefas = ler(); mostrar(); } });
 
+// Separadores: a app reabre no último usado.
+function abrir(nome) {
+  document.querySelectorAll('[data-ecra]').forEach((b) => {
+    const atual = b.dataset.ecra === nome;
+    if (atual) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+    $('#' + b.dataset.ecra).hidden = !atual;
+  });
+  try { localStorage.setItem('aplica-o:ecra', nome); } catch { /* só não fica lembrado */ }
+}
+document.querySelectorAll('[data-ecra]').forEach((b) => b.addEventListener('click', () => abrir(b.dataset.ecra)));
+try { if (localStorage.getItem('aplica-o:ecra') === 'tarefas') abrir('tarefas'); } catch { /* fica no peso */ }
+
 mostrar();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
 
 // Atualização automática: ao voltar à app, compara os ficheiros publicados com
 // os que estão abertos e recarrega se houver uma versão nova. As tarefas mantêm-se.
 async function versao() {
-  const partes = await Promise.all(['./', 'app.js', 'style.css'].map(async (f) => {
+  const partes = await Promise.all(['./', 'app.js', 'peso.js', 'style.css'].map(async (f) => {
     const r = await fetch(f, { cache: 'no-cache' });
     if (!r.ok) throw new Error(f);
     return r.text();
@@ -150,5 +162,5 @@ document.addEventListener('visibilitychange', async () => {
   if (!nova) return;
   if (!aberta) versaoAberta = Promise.resolve(nova);
   // Não interrompe quem está a escrever; tenta de novo na próxima vez.
-  else if (nova !== aberta && !$('#texto').value) location.reload();
+  else if (nova !== aberta && !['#texto', '#kg', '#dados'].some((c) => $(c).value)) location.reload();
 });
