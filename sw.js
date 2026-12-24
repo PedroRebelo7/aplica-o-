@@ -1,6 +1,6 @@
 // Usa a versão mais recente quando há internet e a cópia guardada quando não há.
-const CACHE = 'aplica-o-v2';
-const FICHEIROS = ['./', 'style.css', 'app.js', 'peso.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'];
+const CACHE = 'aplica-o-v3';
+const FICHEIROS = ['./', 'style.css', 'app.js', 'saude.js', 'fonts/saira-latin-400-normal.woff2', 'fonts/saira-latin-500-normal.woff2', 'fonts/saira-latin-600-normal.woff2', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FICHEIROS)).then(() => self.skipWaiting()));

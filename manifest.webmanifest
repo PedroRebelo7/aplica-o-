@@ -1,14 +1,14 @@
 {
   "name": "Global Health",
   "short_name": "Global Health",
-  "description": "Registo de peso e lista de tarefas, que funciona sem internet.",
+  "description": "Registo de peso, medicação, corridas, análises e tarefas, que funciona sem internet.",
   "lang": "pt-PT",
   "id": "./",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#0b6b50",
-  "theme_color": "#0b6b50",
+  "background_color": "#0b5563",
+  "theme_color": "#0b5563",
   "icons": [
     { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
     { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },

@@ -136,18 +136,26 @@ function abrir(nome) {
     if (atual) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
     $('#' + b.dataset.ecra).hidden = !atual;
   });
+  scrollTo(0, 0);
   try { localStorage.setItem('aplica-o:ecra', nome); } catch { /* só não fica lembrado */ }
 }
 document.querySelectorAll('[data-ecra]').forEach((b) => b.addEventListener('click', () => abrir(b.dataset.ecra)));
-try { if (localStorage.getItem('aplica-o:ecra') === 'tarefas') abrir('tarefas'); } catch { /* fica no peso */ }
+let ultimo = 'peso';
+try { ultimo = localStorage.getItem('aplica-o:ecra') || ultimo; } catch { /* fica no peso */ }
+abrir(document.querySelector(`[data-ecra="${CSS.escape(ultimo)}"]`) ? ultimo : 'peso');
 
 mostrar();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
 
+function aEscrever() {
+  return document.activeElement?.closest('#fc') ||
+    [...document.querySelectorAll('#texto, #kg, #nota, #dados, #fk input, #fa input')].some((c) => c.value);
+}
+
 // Atualização automática: ao voltar à app, compara os ficheiros publicados com
 // os que estão abertos e recarrega se houver uma versão nova. As tarefas mantêm-se.
 async function versao() {
-  const partes = await Promise.all(['./', 'app.js', 'peso.js', 'style.css'].map(async (f) => {
+  const partes = await Promise.all(['./', 'app.js', 'saude.js', 'style.css'].map(async (f) => {
     const r = await fetch(f, { cache: 'no-cache' });
     if (!r.ok) throw new Error(f);
     return r.text();
@@ -162,5 +170,5 @@ document.addEventListener('visibilitychange', async () => {
   if (!nova) return;
   if (!aberta) versaoAberta = Promise.resolve(nova);
   // Não interrompe quem está a escrever; tenta de novo na próxima vez.
-  else if (nova !== aberta && !['#texto', '#kg', '#dados'].some((c) => $(c).value)) location.reload();
+  else if (nova !== aberta && !aEscrever()) location.reload();
 });

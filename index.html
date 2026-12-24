@@ -4,90 +4,108 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Global Health</title>
-<meta name="description" content="Registo de peso e lista de tarefas, que funciona sem internet.">
-<meta name="theme-color" content="#f4f6f4" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#111715" media="(prefers-color-scheme: dark)">
+<meta name="description" content="Registo de peso, medicação, corridas, análises e tarefas, que funciona sem internet.">
+<meta name="theme-color" content="#0b5563" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0a4753" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<main>
-  <h1>Global Health</h1>
-  <nav aria-label="Secções">
-    <button type="button" data-ecra="peso" aria-current="page">Peso</button>
-    <button type="button" data-ecra="tarefas">Tarefas</button>
-  </nav>
-
-  <section id="peso" aria-label="Peso">
-    <div class="destaque" aria-live="polite">
-      <p id="peso-valor"></p>
-      <p id="peso-quando"></p>
-      <p id="peso-meta"></p>
-      <p id="peso-diferenca"></p>
-    </div>
-
-    <form id="form-peso" autocomplete="off" novalidate>
-      <label>Peso em kg
-        <input id="kg" type="text" inputmode="decimal" maxlength="6" enterkeyhint="done" aria-describedby="kg-erro">
-      </label>
-      <div class="linha">
-        <label>Momento
-          <select id="momento"><option value="0">Ao levantar</option><option value="1">Ao deitar</option></select>
-        </label>
-        <label>Dia
-          <input id="dia-peso" type="date">
-        </label>
-      </div>
-      <p id="kg-erro" class="erro" role="alert" hidden></p>
-      <button type="submit" class="principal">Registar peso</button>
-      <button type="button" id="anular-peso" class="secundario" hidden>Anular o último registo</button>
-    </form>
-
-    <div id="grafico" hidden>
-      <h2>Últimos 60 dias</h2>
-      <p class="legenda"><span><i class="k0"></i>Ao levantar</span><span><i class="k1"></i>Ao deitar</span><span id="k-meta"><i class="km"></i>Meta</span></p>
-      <p id="leitura"></p>
-      <div id="curva" tabindex="0" role="img"></div>
-    </div>
-
-    <div id="historico" hidden>
-      <h2>Registos por dia</h2>
-      <table>
-        <thead><tr><th scope="col">Dia</th><th scope="col">Ao levantar</th><th scope="col">Ao deitar</th></tr></thead>
-        <tbody id="dias"></tbody>
-      </table>
-      <button type="button" id="ver-todos" class="secundario" hidden>Ver todos</button>
-    </div>
-
-    <details>
-      <summary>Metas ao deitar</summary>
-      <form id="form-metas" autocomplete="off" novalidate>
-        <div class="linha">
-          <label>Primeira meta (kg)<input id="meta1" type="text" inputmode="decimal" maxlength="6"></label>
-          <label>Segunda meta (kg)<input id="meta2" type="text" inputmode="decimal" maxlength="6"></label>
-        </div>
-        <p id="metas-estado" role="status"></p>
-        <button type="submit" class="principal">Guardar metas</button>
-      </form>
-    </details>
-
-    <details>
-      <summary>Importar ou copiar dados</summary>
-      <form id="form-dados" autocomplete="off">
-        <label>Cola aqui os teus dados
-          <textarea id="dados" rows="6" spellcheck="false" placeholder="metas 70 68&#10;2026-01-31 levantar 72,4&#10;2026-01-31 deitar 73"></textarea>
-        </label>
-        <p id="dados-estado" role="status"></p>
-        <button type="submit" class="principal">Importar</button>
-        <button type="button" id="copiar" class="secundario">Copiar os meus dados</button>
-      </form>
-    </details>
-  </section>
-
-  <section id="tarefas" aria-label="Tarefas" hidden>
-    <p id="resumo" aria-live="polite"></p>
+<main id="peso" class="ecra" aria-label="Peso">
+<header class="band hero"><div class="in">
+<h1>Global Health</h1>
+<div id="num">–<small>kg</small></div>
+<p id="quando">A carregar os registos…</p>
+<div id="bar"><div id="fill"></div><i id="m1"></i></div>
+<div id="marks"><span id="k0"></span><span id="k1"></span><span id="k2"></span></div>
+<p id="falta"></p>
+</div></header>
+<section class="band soft"><div class="in">
+<h2 id="ft">Registar peso</h2>
+<form id="fp" novalidate>
+<fieldset class="wide" aria-label="Momento"><label><input type="radio" name="mom" id="mdeitar" value="deitar"><span>Ao deitar</span></label><label><input type="radio" name="mom" id="mlevantar" value="levantar"><span>Ao levantar</span></label></fieldset>
+<label>Peso, em kg<input id="kg" inputmode="decimal" placeholder="0,00" autocomplete="off"></label>
+<label>Data<input id="dia" type="date"></label>
+<label class="wide">Nota (opcional)<input id="nota" maxlength="120" placeholder="Ex.: depois do ginásio" autocomplete="off"></label>
+<div class="btns wide"><button class="go" id="save">Guardar peso</button><button type="button" id="cancel" hidden style="background:var(--bg)">Cancelar</button></div>
+<p id="msg" class="wide" role="status"></p>
+</form></div></section>
+<section class="band"><div class="in">
+<h2>Evolução do peso</h2>
+<div class="per" role="group" aria-label="Período do gráfico"><button data-n="7" aria-pressed="false">7 dias</button><button data-n="30" aria-pressed="false">30 dias</button><button data-n="0" aria-pressed="true">Tudo</button></div>
+<div id="leg"><span><i></i>Ao deitar</span><span><i class="l"></i>Ao levantar</span><span>▲ Toma</span></div>
+<p id="tip" aria-live="polite"></p>
+<svg id="ch" role="img" tabindex="0" aria-label="Gráfico do peso ao deitar e ao levantar. Usa as setas para mudar de dia."></svg>
+<p class="dim">Toca no gráfico para ver os dois pesos de cada dia.</p>
+<div class="figs"><div><b id="f1">–</b><span>por semana, ao deitar</span></div><div><b id="f2">–</b><span>na última noite</span></div><div><b id="f3">–</b><span>IMC atual</span></div></div>
+<p id="ritmo"></p>
+<h2 style="margin-top:36px">Evolução do IMC</h2>
+<div class="per" role="group" aria-label="Período do gráfico do IMC"><button data-n="7" aria-pressed="false">7 dias</button><button data-n="30" aria-pressed="false">30 dias</button><button data-n="0" aria-pressed="true">Tudo</button></div>
+<p id="tipi"></p>
+<svg id="chi" role="img" tabindex="0" aria-label="Gráfico do IMC ao deitar e ao levantar. Usa as setas para mudar de dia."></svg>
+<p class="dim">Mesmas cores do gráfico do peso. Calculado com a altura guardada em "Metas e dados". O IMC não distingue gordura de músculo.</p>
+</div></section>
+<section class="band soft"><div class="in">
+<h2>Histórico</h2><div id="hist"></div>
+<button id="copy" style="margin-top:14px;background:var(--bg)">Copiar tudo para mostrar à médica</button>
+<details><summary>Metas e dados</summary><form id="fc" novalidate>
+<label>1.ª meta ao deitar, kg<input id="c1" inputmode="decimal"></label><label>2.ª meta ao deitar, kg<input id="c2" inputmode="decimal"></label>
+<label class="wide">Nome do medicamento (opcional)<input id="cn" maxlength="40" autocomplete="off"></label>
+<label>Altura, cm<input id="ca" inputmode="numeric"></label><label>Unidades por toma<input id="cu" inputmode="decimal"></label>
+<label class="wide">Dose receitada em mg (confirma na receita)<input id="cm" inputmode="decimal" placeholder="Por preencher"></label>
+<button class="go wide">Guardar dados</button><p id="cmsg" class="wide" role="status"></p></form></details>
+<details id="dd"><summary>Importar ou guardar cópia</summary><form id="fi" novalidate>
+<label class="wide">Cola aqui os teus dados<textarea id="dados" rows="5" spellcheck="false" autocomplete="off"></textarea></label>
+<button class="go wide">Importar</button><button type="button" id="copia" class="wide">Copiar cópia de segurança</button>
+<p id="imsg" class="wide" role="status"></p></form>
+<p class="dim" style="margin-top:8px">Os dados ficam só neste telemóvel. Guarda a cópia num sítio privado.</p></details>
+<p class="dim" style="margin-top:24px">Esta app só regista. A dose e as alterações são sempre com a tua médica.</p>
+</div></section>
+</main>
+<main id="medicacao" class="ecra" aria-label="Medicação" hidden>
+<section class="band soft"><div class="in">
+<h2 id="mednome">Medicação</h2>
+<p id="prox">–</p><p id="proxs" class="dim"></p>
+<div id="tomas"></div>
+<form id="ft2" novalidate><label>Data da toma<input type="date" id="tdia"></label><label>Unidades (un)<input id="tun" inputmode="decimal"></label><button class="go wide">Registar toma</button><p id="tmsg" class="wide" role="status"></p></form>
+</div></section>
+</main>
+<main id="corridas" class="ecra" aria-label="Corridas" hidden>
+<section class="band"><div class="in">
+<h2>Corridas</h2>
+<p id="cres"></p>
+<div id="sem"></div>
+<p class="dim" style="margin-top:8px">Últimas 10 semanas, a começar à segunda-feira: km em cima; em baixo, a data e o peso médio dessa semana, se houver.</p>
+<div id="cor"></div>
+<details id="dk"><summary id="kt">Acrescentar corrida</summary><form id="fk" novalidate>
+<label>Data<input type="date" id="kdia"></label><label>Hora (opcional)<input type="time" id="khora"></label>
+<label>Distância, em km<input id="kkm" inputmode="decimal" placeholder="10,05" autocomplete="off"></label><label>Tempo<input id="ktempo" placeholder="57:27 ou 1:12:30" autocomplete="off"></label>
+<label>Freq. cardíaca média, bpm<input id="kfc" inputmode="numeric" placeholder="Opcional" autocomplete="off"></label><label>Calorias<input id="kcal" inputmode="numeric" placeholder="Opcional" autocomplete="off"></label>
+<label class="wide">Ganho de elevação, em m<input id="kelev" inputmode="numeric" placeholder="Opcional" autocomplete="off"></label>
+<div class="btns wide"><button class="go">Guardar corrida</button><button type="button" id="kcancel" hidden>Cancelar</button></div><p id="kmsg" class="wide" role="status"></p></form></details>
+</div></section>
+</main>
+<main id="analises" class="ecra" aria-label="Análises" hidden>
+<section class="band"><div class="in">
+<h2>Análises</h2>
+<div id="ans"></div>
+<p class="dim" style="margin-top:8px">Referências gerais para adultos. O teu objetivo de LDL depende do risco cardiovascular e é definido pela médica. Com diabetes costuma ser mais baixo.</p>
+<details id="da"><summary id="at">Acrescentar análises</summary><form id="fa" novalidate>
+<label class="wide">Data da colheita<input type="date" id="adia"></label><p class="wide dim" id="anota" hidden></p>
+<label>Glicemia em jejum, mg/dL<input id="a_gli" inputmode="decimal"></label><label>HbA1c, %<input id="a_a1c" inputmode="decimal"></label>
+<label>Colesterol total, mg/dL<input id="a_ct" inputmode="decimal"></label><label>LDL, mg/dL<input id="a_ldl" inputmode="decimal"></label>
+<label>HDL, mg/dL<input id="a_hdl" inputmode="decimal"></label><label>Não-HDL, mg/dL<input id="a_nhdl" inputmode="decimal"></label>
+<label class="wide">Triglicéridos, mg/dL<input id="a_tg" inputmode="decimal"></label>
+<div class="btns wide"><button class="go">Guardar análises</button><button type="button" id="acancel" hidden>Cancelar</button></div><p id="amsg" class="wide" role="status"></p></form></details>
+<details><summary>Colheitas guardadas</summary><div id="col"></div></details>
+</div></section>
+</main>
+<main id="tarefas" class="ecra" aria-label="Tarefas" hidden>
+<section class="band"><div class="in">
+<h2>Tarefas</h2>
+<p id="resumo" aria-live="polite"></p>
   <form id="form" autocomplete="off">
     <label class="sr" for="texto">Nova tarefa</label>
     <input id="texto" type="text" maxlength="200" placeholder="O que tens para fazer?" enterkeyhint="done" required>
@@ -112,10 +130,12 @@
 
   <ul id="lista"></ul>
   <p id="vazio" hidden></p>
-  </section>
+</div></section>
 </main>
+<nav aria-label="Secções"><button type="button" data-ecra="peso">Peso</button><button type="button" data-ecra="medicacao">Medicação</button><button type="button" data-ecra="corridas">Corridas</button><button type="button" data-ecra="analises">Análises</button><button type="button" data-ecra="tarefas">Tarefas</button></nav>
+<div id="toast" role="status" hidden><span></span><button type="button">Anular</button></div>
 <div id="aviso" role="status" hidden><span></span><button type="button">Anular</button></div>
 <script src="app.js"></script>
-<script src="peso.js"></script>
+<script src="saude.js"></script>
 </body>
 </html>
