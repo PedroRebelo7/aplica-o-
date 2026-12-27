@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Global Health</title>
-<meta name="description" content="Registo de peso, sinais vitais, medicação, corridas, análises e tarefas, que funciona sem internet.">
+<meta name="description" content="Registo de peso, sinais vitais, medicação, corridas, análises e agenda, que funciona sem internet.">
 <meta name="theme-color" content="#0b5563" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0a4753" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest">
@@ -142,39 +142,27 @@
 <details><summary>Colheitas guardadas</summary><div id="col"></div></details>
 </div></section>
 </main>
-<main id="tarefas" class="ecra" aria-label="Tarefas" hidden>
+<main id="agenda" class="ecra" aria-label="Agenda" hidden>
 <section class="band"><div class="in">
-<h2>Tarefas</h2>
-<p id="resumo" aria-live="polite"></p>
-  <form id="form" autocomplete="off">
-    <label class="sr" for="texto">Nova tarefa</label>
-    <input id="texto" type="text" maxlength="200" placeholder="O que tens para fazer?" enterkeyhint="done" required>
-    <div class="linha">
-      <label>Categoria
-        <select id="categoria">
-          <option>Pessoal</option><option>Casa</option><option>Trabalho</option><option>Compras</option>
-        </select>
-      </label>
-      <label>Data (opcional)
-        <input id="data" type="date">
-      </label>
-    </div>
-    <button type="submit" class="principal">Adicionar</button>
-  </form>
-
-  <div class="filtros" role="group" aria-label="Filtrar tarefas">
-    <button type="button" data-filtro="porfazer" aria-pressed="true">Por fazer</button>
-    <button type="button" data-filtro="feitas" aria-pressed="false">Feitas</button>
-    <button type="button" data-filtro="todas" aria-pressed="false">Todas</button>
-  </div>
-
-  <ul id="lista"></ul>
-  <p id="vazio" hidden></p>
+<div class="mes"><button type="button" id="gant" aria-label="Mês anterior">‹</button><h2 id="gmes" aria-live="polite"></h2><button type="button" id="gseg" aria-label="Mês seguinte">›</button></div>
+<button type="button" id="ghoje" hidden>Voltar a hoje</button>
+<div id="gsem" aria-hidden="true"><span>seg</span><span>ter</span><span>qua</span><span>qui</span><span>sex</span><span>sáb</span><span>dom</span></div>
+<div id="gdias"></div>
+<h3 id="gdia"></h3>
+<div id="gev" aria-live="polite"></div>
+</div></section>
+<section class="band soft"><div class="in">
+<h2>Google Calendar</h2>
+<p id="gest" class="dim"></p>
+<div class="btns" style="margin-top:14px"><button type="button" class="go" id="gimp">Importar calendário (.ics)</button></div>
+<input type="file" id="gfich" multiple aria-label="Ficheiros .ics do calendário" hidden>
+<p id="gmsg" role="status"></p>
+<p class="dim">Cada importação substitui a agenda anterior. Se tiveres vários ficheiros, escolhe-os todos de uma vez. Ficam só neste telemóvel.</p>
+<details><summary>Como obter o ficheiro</summary><p class="dim">Num computador, abre o Google Calendar → Definições → Importar e exportar → Exportar. Extrai o .zip descarregado e importa aqui os ficheiros .ics. A agenda não se atualiza sozinha: repete quando houver alterações.</p></details>
 </div></section>
 </main>
-<nav aria-label="Secções"><button type="button" data-ecra="peso">Peso</button><button type="button" data-ecra="sinais">Sinais vitais</button><button type="button" data-ecra="medicacao">Medicação</button><button type="button" data-ecra="corridas">Corridas</button><button type="button" data-ecra="analises">Análises</button><button type="button" data-ecra="tarefas">Tarefas</button></nav>
+<nav aria-label="Secções"><button type="button" data-ecra="peso">Peso</button><button type="button" data-ecra="sinais">Sinais vitais</button><button type="button" data-ecra="medicacao">Medicação</button><button type="button" data-ecra="corridas">Corridas</button><button type="button" data-ecra="analises">Análises</button><button type="button" data-ecra="agenda">Agenda</button></nav>
 <div id="toast" role="status" hidden><span></span><button type="button">Anular</button></div>
-<div id="aviso" role="status" hidden><span></span><button type="button">Anular</button></div>
 <script src="app.js"></script>
 <script src="saude.js"></script>
 </body>

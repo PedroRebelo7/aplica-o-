@@ -70,32 +70,28 @@ details{margin-top:28px;border-top:1px solid var(--line);padding-top:8px}summary
 #sem{display:flex;gap:4px;align-items:end;margin-top:14px}#sem div{flex:1;text-align:center;font-size:12px;line-height:1.35}#sem i{display:block;background:var(--noite);border-radius:4px 4px 0 0}#sem em{display:block;font-style:normal;color:var(--dim)}#sem b{font-weight:600;color:var(--dia)}
 #cor{margin-top:18px}#cor b{font-size:21px;font-weight:600;margin-right:10px}#cor small{display:block;font-size:14px;color:var(--dim)}#cor .row>:first-child{flex:1 1 190px}#cor .row button{background:var(--soft)}
 
-/* Navegação e tarefas */
+/* Navegação e agenda */
 body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
 .hero{padding-top:calc(28px + env(safe-area-inset-top))}
 nav{position:fixed;inset:auto 0 0;z-index:4;display:flex;justify-content:center;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
 nav button{flex:1 1 auto;max-width:180px;min-height:60px;padding:4px 2px;border-radius:0;border-top:3px solid transparent;background:none;font-size:clamp(12px,3.5vw,16px);color:var(--dim)}
 nav [aria-current]{color:var(--ink);font-weight:600;border-top-color:var(--hot)}
 :focus-visible{scroll-margin-bottom:80px}
-#toast,#aviso{bottom:calc(76px + env(safe-area-inset-bottom))}
+#toast{bottom:calc(76px + env(safe-area-inset-bottom))}
 .semmetas #bar,.semmetas #marks{display:none}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-#resumo{margin:-8px 0 14px;color:var(--dim)}
-#form{grid-template-columns:minmax(0,1fr);background:var(--soft);padding:16px;border-radius:12px}
-.linha{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-.principal{background:var(--hot);color:#2b0c04;font-weight:600}
-.filtros{display:flex;gap:8px;margin:20px 0 8px}.filtros button{flex:1;padding:8px}
-.filtros [aria-pressed=true]{background:var(--hero);color:#fff;font-weight:600}
-#lista{list-style:none;margin:0;padding:0}
-#lista li{display:flex;align-items:center;border-bottom:1px solid var(--line)}
-#lista label{flex:1;display:flex;gap:14px;align-items:center;padding:12px 0 12px 2px;cursor:pointer;color:var(--ink);font-size:16px}
-#lista input{flex:none;width:24px;height:24px;min-height:0;margin:0;accent-color:var(--noite)}
-.corpo{overflow-wrap:anywhere}.corpo small{display:block;color:var(--dim);font-size:14px}.corpo .atrasada{color:var(--dia);font-weight:600}
-.feita .titulo{text-decoration:line-through;color:var(--dim)}
-.apagar{flex:none;width:48px;padding:0;background:none;color:var(--dim);font-size:24px}
-#vazio{text-align:center;color:var(--dim);padding:32px 16px}
-#aviso{position:fixed;left:16px;right:16px;max-width:520px;margin:auto;padding:8px 8px 8px 16px;border-radius:12px;display:flex;align-items:center;justify-content:space-between;background:var(--ink);color:var(--bg);z-index:5}
-#aviso button{background:var(--hot);color:#2b0c04}
+.mes{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px}.mes h2{margin:0}.mes button{width:48px;padding:0;font-size:26px;line-height:1}
+#ghoje{width:100%;margin-bottom:14px}
+#gsem,#gdias{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+#gsem{margin-bottom:4px;text-align:center;font-size:13px;color:var(--dim)}
+#gdias button{display:flex;flex-direction:column;align-items:stretch;gap:2px;min-height:76px;padding:4px 3px;border-radius:8px;border:2px solid transparent;text-align:left;overflow:hidden}
+#gdias b{font-size:15px;line-height:1.4;font-weight:500;padding:0 3px}
+#gdias span{overflow:hidden;white-space:nowrap;font-size:11px;line-height:1.45;padding:0 3px;border-radius:4px;background:var(--hero);color:#fff}
+#gdias em{font-style:normal;font-size:11px;line-height:1.2;padding:0 3px;color:var(--dim)}
+#gdias .hoje b{align-self:flex-start;border-radius:6px;background:var(--hot);color:#2b0c04;font-weight:600}
+#gdias [aria-pressed=true]{border-color:var(--noite)}
+#gdia{margin:24px 0 4px;font-size:19px;line-height:1.2;font-weight:600}
+.evento{padding:12px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}.evento small{display:block;font-size:14px;color:var(--dim)}.evento b{font-size:18px;font-weight:600}.evento p{font-size:15px;color:var(--dim);white-space:pre-line}
+#gmsg{margin:10px 0;font-weight:500}
 #fh{align-items:end}
 #apdfm{font-weight:500}#apdfm:not(:empty){margin-top:8px}
 #apdfr{background:var(--soft);border-radius:10px;padding:12px 14px}#apdfr p+p{margin-top:8px}#apdfr p:first-child{font-weight:600}

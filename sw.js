@@ -1,5 +1,5 @@
 // Usa a versão mais recente quando há internet e a cópia guardada quando não há.
-const CACHE = 'aplica-o-v4';
+const CACHE = 'aplica-o-v5';
 const FICHEIROS = ['./', 'style.css', 'app.js', 'saude.js', 'analises-pdf.mjs', 'pdfjs/pdf.min.mjs', 'pdfjs/pdf.worker.min.mjs', 'fonts/saira-latin-400-normal.woff2', 'fonts/saira-latin-500-normal.woff2', 'fonts/saira-latin-600-normal.woff2', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', (e) => {
