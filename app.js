@@ -173,7 +173,14 @@ async function importar(ficheiros) {
   for (const f of ficheiros) {
     const r = lerIcs(await f.text().catch(() => ''));
     if (!r) {
-      msg.textContent = `"${f.name}" não é um ficheiro .ics. ${/\.zip$/i.test(f.name) ? 'Extrai primeiro o .zip. ' : ''}Nada foi importado.`;
+      const imagem = f.type.startsWith('image/') || /\.(jpe?g|png|webp|heic|gif)$/i.test(f.name);
+      msg.textContent = 'Nada foi importado. ' + (imagem
+        ? 'Escolheste uma imagem e a app não consegue ler eventos em imagens ou capturas de ecrã. Precisas do ficheiro .ics do Google Calendar: vê os passos em "Como obter o ficheiro".'
+        : /\.zip$/i.test(f.name)
+          ? 'Escolheste um .zip. Extrai-o primeiro e importa os ficheiros .ics que estão lá dentro.'
+          : `"${f.name}" não é um ficheiro .ics. Vê os passos em "Como obter o ficheiro".`);
+      $('#gajuda').open = true;
+      msg.scrollIntoView({ block: 'center' });
       return;
     }
     eventos.push(...r.eventos);
