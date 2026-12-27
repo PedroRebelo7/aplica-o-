@@ -149,7 +149,7 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
 
 function aEscrever() {
   return document.activeElement?.closest('#fc') ||
-    [...document.querySelectorAll('#texto, #kg, #nota, #alt, #dados, #fk input, #fa input, #apdff')].some((c) => c.value);
+    [...document.querySelectorAll('#texto, #kg, #nota, #alt, #dados, #vsis, #vdias, #vfc, #vnota, #fk input, #fa input, #apdff')].some((c) => c.value);
 }
 
 // Atualização automática: ao voltar à app, compara os ficheiros publicados com

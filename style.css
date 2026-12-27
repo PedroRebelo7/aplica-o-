@@ -39,8 +39,8 @@ fieldset input:focus-visible+span{outline:3px solid var(--hot)}
 
 
 .per{display:flex;gap:8px;margin-bottom:14px}.per button{flex:1;padding:8px}.per button[aria-pressed=true]{background:var(--hero);color:#fff;font-weight:600}
-#leg{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:15px}#leg span{display:flex;align-items:center;gap:7px}#leg i{width:13px;height:13px;border-radius:50%;border:3px solid var(--noite);background:var(--noite)}#leg .l{border-color:var(--dia);background:var(--bg)}
-#tip,#tipi{min-height:48px;margin:8px 0;font-weight:500}
+#leg,.leg{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:15px}#leg span,.leg span{display:flex;align-items:center;gap:7px}#leg i,.leg i{width:13px;height:13px;border-radius:50%;border:3px solid var(--noite);background:var(--noite)}#leg .l,.leg .l{border-color:var(--dia);background:var(--bg)}
+#tip,#tipi,#tipv{min-height:48px;margin:8px 0;font-weight:500}
 #ch,#chi{display:block;width:100%;height:290px;touch-action:pan-y;cursor:pointer}#ch text,#chi text{font:14px Saira,sans-serif;fill:var(--dim)}
 .figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:18px}
 .figs b{display:block;font-size:clamp(23px,6.5vw,38px);line-height:1.1;font-weight:600}.figs span{font-size:14px;color:var(--dim)}
@@ -99,3 +99,13 @@ nav [aria-current]{color:var(--ink);font-weight:600;border-top-color:var(--hot)}
 #fh{align-items:end}
 #apdfm{font-weight:500}#apdfm:not(:empty){margin-top:8px}
 #apdfr{background:var(--soft);border-radius:10px;padding:12px 14px}#apdfr p+p{margin-top:8px}#apdfr p:first-child{font-weight:600}
+
+/* Sinais vitais */
+#sinais h3{margin:0;font-size:16px;font-weight:500}#sinais svg+h3{margin-top:18px}
+#chv,#chf{display:block;width:100%;touch-action:pan-y;cursor:pointer}#chv{height:260px}#chf{height:180px}#chv text,#chf text{font:14px Saira,sans-serif;fill:var(--dim)}
+#fv{align-items:end}#vmsg{font-weight:500}
+#vult b{display:block;white-space:nowrap;font-size:clamp(26px,8.2vw,48px);line-height:1.15;font-weight:600}#vult b small{font-size:14px;font-weight:400;color:var(--dim);margin-left:4px}
+#vult p{font-size:14px;color:var(--dim)}#vult .st{color:var(--ink);font-weight:600}#vult .al{color:var(--dia)}
+#vult .urg{margin-top:16px;padding:12px 14px;border-radius:10px;border:2px solid var(--dia);color:var(--ink);font-size:16px}
+#vhist .row>:first-child{display:flex;gap:4px 12px;align-items:baseline;flex-wrap:wrap}#vhist b{font-size:21px;font-weight:600}#vhist small{flex-basis:100%;font-size:14px;color:var(--dim)}
+nav button{line-height:1.2}

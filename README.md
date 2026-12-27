@@ -1,6 +1,6 @@
 # Global Health
 
-Registo de peso, medicação, corridas, análises e tarefas. Instala-se no telemóvel e funciona sem internet.
+Registo de peso, sinais vitais (tensão arterial e frequência cardíaca), medicação, corridas, análises e tarefas. Instala-se no telemóvel e funciona sem internet.
 
 App: https://pedrorebelo7.github.io/aplica-o-/
 

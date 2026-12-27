@@ -1,5 +1,5 @@
 'use strict';
-// Peso, IMC, medicação, corridas e análises.
+// Peso, IMC, sinais vitais, medicação, corridas e análises.
 {
 const $=i=>document.getElementById(i),DAY=864e5;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -13,7 +13,9 @@ const fd=(s,o={day:'numeric',month:'short'})=>D(s).toLocaleDateString('pt-PT',o)
 const today=()=>iso(new Date());
 const nome={deitar:'ao deitar',levantar:'ao levantar'};
 const C0={meta1:'',meta2:'',altura:'',un:'',mg:'',med:''};
-let db=null,A=[],aEdit=null,aPdf=false,K=[],kEdit=null,P=[],T=[],C={...C0},ready=0,edit=null,dT=false,mT=false,tT=false,timer;
+let db=null,A=[],aEdit=null,aPdf=false,K=[],kEdit=null,V=[],vEdit=null,vT=false,P=[],T=[],C={...C0},ready=0,edit=null,dT=false,mT=false,tT=false,timer;
+// [id do campo, chave, nome, mínimo e máximo plausíveis]
+const VF=[['vsis','sis','tensão máxima',50,300],['vdias','dias','tensão mínima',20,200],['vfc','fc','frequência cardíaca',20,250]];
 const ord=p=>D(p.data).getTime()+(p.momento==='deitar'?.45:-.2)*DAY;
 
 function toast(t,undo){const e=$('toast');e.hidden=false;e.querySelector('span').textContent=t;const b=e.querySelector('button');b.hidden=!undo;b.onclick=async()=>{e.hidden=true;try{await undo()}catch{toast('Não foi possível anular.')}};clearTimeout(timer);timer=setTimeout(()=>e.hidden=true,8000)}
@@ -23,7 +25,8 @@ async function del(col,o){try{await db.doc(col+'/'+o.id).delete();toast('Registo
 function defaults(){const h=new Date().getHours();
  if(!mT&&!edit)$(h>=4&&h<16?'mlevantar':'mdeitar').checked=true;
  if(!dT&&!edit)$('dia').value=h<4&&$('mdeitar').checked?add(today(),-1):today();
- if(!tT)$('tdia').value=today()}
+ if(!tT)$('tdia').value=today();
+ if(!vT&&!vEdit){$('vdata').value=today();$('vhora').value=agora()}}
 function pend(){const s=[...T].sort((a,b)=>a.data<b.data?-1:1),out=[],t=today();let next=null;
  s.forEach((x,i)=>{const lim=s[i+1]?add(s[i+1].data,-3):null;let d=add(x.data,7);
   if(lim)while(d<lim){out.push(d);d=add(d,7)}else{while(d<t){out.push(d);d=add(d,7)}next=d}});
@@ -87,6 +90,61 @@ $('fk').onsubmit=async e=>{e.preventDefault();const m=$('kmsg');if(off(m))return
  const was=kEdit&&K.find(k=>k.id===kEdit),id=was?was.id:data+'-'+Date.now();
  try{await db.doc('corridas/'+id).set(v);m.textContent='';kstop();toast('Corrida guardada.',()=>was?db.doc('corridas/'+id).set(strip(was)):db.doc('corridas/'+id).delete())}catch{m.textContent='Não ficou guardado. Tenta de novo.'}};
 
+// sinais vitais: {data, hora, sis, dias, fc, nota}. Tensão e frequência podem vir em separado.
+// Escalões da tensão medida no consultório (DGS/ESC); conta o pior dos dois valores.
+const ta=(s,d)=>s>=180||d>=110?['Na faixa de hipertensão grau 3',1]:s>=160||d>=100?['Na faixa de hipertensão grau 2',1]:s>=140||d>=90?['Na faixa de hipertensão grau 1',1]:s<90||d<60?['Baixa',1]:s>=130||d>=85?['Normal alta',0]:s>=120||d>=80?['Normal',0]:['Ótima',0];
+const pulso=f=>f<60?['Abaixo de 60. Pode ser normal em quem treina',0]:f<=100?['Normal em repouso',0]:['Alta em repouso',1];
+const quandoV=v=>new Date(D(v.data).setHours(+v.hora.slice(0,2),+v.hora.slice(3))).getTime(),agora=()=>{const d=new Date();return p2(d.getHours())+':'+p2(d.getMinutes())};
+const dataV=v=>fd(v.data,{day:'numeric',month:'long',...(v.data.slice(0,4)===today().slice(0,4)?{}:{year:'numeric'})})+' às '+v.hora;
+function sinais(){V.sort((a,b)=>quandoV(a)-quandoV(b));
+ const t=V.findLast(v=>v.sis),f=V.findLast(v=>v.fc),cx=(n,v,x,u,[s,al])=>`<div><h3>${n}</h3><b>${x}<small>${u}</small></b><p class="st ${al?'al':''}">${s}</p><p>${dataV(v)}</p></div>`;
+ $('vult').innerHTML=t||f?`<div class="two">${t?cx('Tensão arterial',t,t.sis+'/'+t.dias,'mmHg',ta(t.sis,t.dias)):''}${f?cx('Frequência cardíaca',f,f.fc,'bpm',pulso(f.fc)):''}</div>`
+  +(t&&(t.sis>=180||t.dias>=110)&&diff(t.data,today())<=1?'<p class="urg">Tensão muito alta. Repete a medição depois de 5 minutos em repouso. Se continuar assim, contacta a tua médica ou o SNS 24 (808 24 24 24). Se tiveres dor no peito, falta de ar, fraqueza num lado do corpo, dificuldade em falar ou alterações da visão, liga já para o 112.</p>':''):'<p>Regista a primeira avaliação aqui em baixo.</p>';
+ $('vhist').innerHTML=[...V].reverse().map(v=>`<div class="row"><div>${v.sis?`<b>${v.sis}/${v.dias} mmHg</b>`:''}${v.fc?`<b>${v.fc} bpm</b>`:''}<small>${esc(dataV(v))}${v.sis?' · '+ta(v.sis,v.dias)[0]:''}</small>${v.nota?`<small>${esc(v.nota)}</small>`:''}</div><button data-ve="${esc(v.id)}">Editar</button><button data-vd="${esc(v.id)}">Apagar</button></div>`).join('')||'<p class="dim">As avaliações que guardares aparecem aqui.</p>';
+ drawV()}
+let vSel=null,GV=null;
+function drawV(){const W=$('chv').clientWidth;if(!W)return;
+ const from=per?add(today(),1-per):'',Q=V.filter(v=>v.data>=from),md=k=>{const q=Q.filter(v=>v[k]);return q.length?Math.round(q.reduce((n,v)=>n+v[k],0)/q.length):null};
+ GV=null;$('tipv').textContent='';
+ const s=md('sis'),d=md('dias'),f=md('fc');
+ $('vmed').textContent=[s&&`Tensão média: ${s}/${d} mmHg`,f&&`Frequência média: ${f} bpm`].filter(Boolean).join(' · ');
+ const x0=per?D(from).getTime()-DAY/2:Q.length?quandoV(Q[0]):0,x1=per?D(today()).getTime()+DAY/2:Q.length?Math.max(quandoV(Q.at(-1)),x0+7*DAY):1,L=32,R=W-46,X=v=>L+8+(quandoV(v)-x0)/(x1-x0)*(R-L-16);
+ if(Q.length){const at=Q.find(v=>v.id===vSel)??Q.at(-1);GV={Q,X,at};
+  $('tipv').textContent=dataV(at)+': '+[at.sis&&`${at.sis}/${at.dias} mmHg`,at.fc&&at.fc+' bpm'].filter(Boolean).join(', ')}
+ const graf=(id,H,ks,refs)=>{const el=$(id),q=Q.filter(v=>v[ks[0][0]]);
+  if(!q.length){el.innerHTML=`<text x="0" y="30">${V.some(v=>v[ks[0][0]])?'Sem registos neste período.':'O gráfico aparece com o primeiro registo.'}</text>`;return}
+  const vs=[...q.flatMap(v=>ks.map(([k])=>v[k])),...refs],hi=Math.ceil((Math.max(...vs)+4)/10)*10,lo=Math.floor((Math.min(...vs)-4)/10)*10,Y=n=>12+(hi-n)/(hi-lo)*(H-44),st=[10,20,40,50].find(n=>(hi-lo)/n<=H/40)||100;let o='';
+  for(let k=Math.ceil(lo/st)*st;k<=hi;k+=st)o+=`<line x1="${L}" x2="${R}" y1="${Y(k)}" y2="${Y(k)}" stroke="var(--line)" opacity=".55"/><text x="0" y="${Y(k)+5}">${k}</text>`;
+  for(const k of refs)o+=`<line x1="${L}" x2="${R}" y1="${Y(k)}" y2="${Y(k)}" stroke="var(--dim)" stroke-width="1.5" stroke-dasharray="3 5"/>`;
+  const dx=X(GV.at);o+=`<line x1="${dx}" x2="${dx}" y1="8" y2="${H-32}" stroke="var(--dim)"/><text x="${L}" y="${H-6}">${fd(per?from:Q[0].data)}</text><text x="${R}" y="${H-6}" text-anchor="end">${fd(iso(new Date(per?D(today()):x1)))}</text>`;
+  const E=ks.map(([k,c,cheio])=>{o+=`<polyline fill="none" stroke="${c}" stroke-width="2.5" stroke-linejoin="round" points="${q.map(v=>X(v)+','+Y(v[k])).join(' ')}"/>`
+   +q.filter(v=>q.length<40||v===GV.at).map(v=>`<circle cx="${X(v)}" cy="${Y(v[k])}" r="${v===GV.at?6:4.5}" fill="${cheio?c:'var(--bg)'}" stroke="${c}" stroke-width="2.5"/>`).join('');
+   return{y:Y(q.at(-1)[k]),c,t:q.at(-1)[k]}});
+  if(E[1]&&E[1].y-E[0].y<18)E[1].y=E[0].y+18;
+  el.innerHTML=o+E.map(e=>`<circle cx="${R+9}" cy="${e.y}" r="4" fill="${e.c}"/><text x="${R+18}" y="${e.y+5}" style="fill:var(--ink);font-weight:600">${e.t}</text>`).join('')};
+ graf('chv',260,[['sis','var(--noite)',1],['dias','var(--dia)',0]],[135,85]);
+ graf('chf',180,[['fc','var(--noite)',1]],[])}
+for(const i of['chv','chf']){
+ $(i).onpointerdown=$(i).onpointermove=e=>{if(!GV)return;const x=e.clientX-$(i).getBoundingClientRect().left,f=v=>Math.abs(GV.X(v)-x),v=GV.Q.reduce((a,b)=>f(b)<f(a)?b:a);if(v!==GV.at){vSel=v.id;drawV()}};
+ $(i).onkeydown=e=>{const n={ArrowLeft:-1,ArrowRight:1}[e.key];if(!n||!GV)return;e.preventDefault();vSel=GV.Q[Math.max(0,Math.min(GV.Q.length-1,GV.Q.indexOf(GV.at)+n))].id;drawV()}}
+function vstop(){vEdit=null;vT=false;$('fv').reset();$('vt').textContent='Registar avaliação';$('vsave').textContent='Guardar avaliação';$('vcancel').hidden=true;defaults()}
+$('vcancel').onclick=()=>{vstop();$('vmsg').textContent=''};
+$('vdata').oninput=$('vhora').oninput=()=>vT=true;
+document.querySelector('[data-ecra=sinais]').addEventListener('click',()=>defaults());
+$('vhist').onclick=e=>{const d=e.target.dataset,v=V.find(x=>x.id===(d.ve||d.vd));if(!v)return;if(d.vd){if(vEdit===v.id)vstop();return del('sinais',v)}
+ vEdit=v.id;$('vmsg').textContent='';for(const[i,k]of[['vsis','sis'],['vdias','dias'],['vfc','fc'],['vdata','data'],['vhora','hora'],['vnota','nota']])$(i).value=v[k]??'';
+ $('vt').textContent='Editar avaliação';$('vsave').textContent='Guardar alteração';$('vcancel').hidden=false;$('vt').scrollIntoView()};
+$('fv').onsubmit=async e=>{e.preventDefault();const m=$('vmsg');if(off(m))return;defaults();
+ const v={data:$('vdata').value,hora:$('vhora').value,nota:$('vnota').value.trim()};
+ for(const[i,k,n,lo,hi]of VF){const t=$(i).value.trim();if(!t)continue;const x=num(t);if(!(Number.isInteger(x)&&x>=lo&&x<=hi)){m.textContent=`Revê a ${n}. Escreve um número inteiro entre ${lo} e ${hi}.`;$(i).focus();return}v[k]=x}
+ if(!v.sis&&!v.dias&&!v.fc){m.textContent='Escreve a tensão arterial, a frequência cardíaca ou ambas.';$('vsis').focus();return}
+ if(!v.sis!==!v.dias){m.textContent='Escreve os dois valores da tensão: a máxima e a mínima.';$(v.sis?'vdias':'vsis').focus();return}
+ if(v.sis<=v.dias){m.textContent='A tensão máxima tem de ser maior do que a mínima. Vê se não estão trocadas.';$('vsis').focus();return}
+ if(!v.data||!v.hora||v.data+v.hora>today()+agora()){m.textContent='Escolhe uma data e hora até agora.';return}
+ if(V.some(x=>x.id!==vEdit&&x.data===v.data&&x.hora===v.hora)){m.textContent='Já há uma avaliação nessa data e hora. Edita-a no histórico ou muda a hora.';return}
+ const was=vEdit&&V.find(x=>x.id===vEdit),id=was?was.id:v.data+'-'+Date.now();
+ try{await db.doc('sinais/'+id).set(v);m.textContent='';vstop();vSel=null;drawV();toast(was?'Avaliação atualizada.':'Avaliação guardada.',()=>was?db.doc('sinais/'+id).set(strip(was)):db.doc('sinais/'+id).delete())}catch{m.textContent='Não ficou guardado. Tenta de novo.'}};
+
 // [campo, nome, unidade, min plausivel, max plausivel, estado(v)=>[texto, alerta], referencia]
 const M=[
 ['gli','Glicemia em jejum','mg/dL',20,800,v=>v<70?['Baixa',1]:v<100?['Normal',0]:v<110?['No limite',0]:v<126?['Alterada, faixa intermédia',1]:['Na faixa de diabetes, a confirmar',1],'Diabetes: a partir de 126'],
@@ -124,7 +182,7 @@ function drawI(){const s=$('chi'),W=s.clientWidth,H=290;if(!W)return;
  s.innerHTML=o;
  const v=m=>{const p=Q.find(p=>p.data===day&&p.momento===m);return p?nf(imc(p.kg),1)+' ('+cat(imc(p.kg))+')':'sem registo'};
  $('tipi').textContent=`${fd(day,{day:'numeric',month:'long'})}: ao levantar ${v('levantar')}, ao deitar ${v('deitar')}`}
-function draw(){drawP();drawI()}
+function draw(){drawP();drawI();drawV()}
 function drawP(){const s=$('ch'),W=s.clientWidth,H=290;if(!W)return;
  const from=per?add(today(),1-per):'',Q=P.filter(p=>p.data>=from);G=null;
  if(!Q.length){$('tip').textContent='';s.innerHTML=`<text x="0" y="30">${P.length?'Sem pesos neste período.':'O gráfico aparece com o primeiro peso.'}</text>`;return}
@@ -146,11 +204,11 @@ function drawP(){const s=$('ch'),W=s.clientWidth,H=290;if(!W)return;
  s.innerHTML=o;
  const v=m=>{const p=Q.find(p=>p.data===day&&p.momento===m);return p?nf(p.kg)+' kg':'sem registo'};
  $('tip').textContent=`${fd(day,{day:'numeric',month:'long'})}: ao levantar ${v('levantar')}, ao deitar ${v('deitar')}`}
-const PB=document.querySelectorAll('.per button');for(const b of PB)b.onclick=()=>{per=+b.dataset.n;sel=null;for(const x of PB)x.setAttribute('aria-pressed',x.dataset.n===b.dataset.n);draw()};
+const PB=document.querySelectorAll('.per button');for(const b of PB)b.onclick=()=>{per=+b.dataset.n;sel=vSel=null;for(const x of PB)x.setAttribute('aria-pressed',x.dataset.n===b.dataset.n);draw()};
 const pick=e=>{if(!G)return;const x=e.clientX-$('ch').getBoundingClientRect().left,f=d=>Math.abs(G.X(D(d).getTime())-x),d=G.days.reduce((a,b)=>f(b)<f(a)?b:a);if(d!==G.day){sel=d;draw()}};
 for(const i of['ch','chi'])$(i).onpointerdown=$(i).onpointermove=pick;
 $('ch').onkeydown=$('chi').onkeydown=e=>{const n={ArrowLeft:-1,ArrowRight:1}[e.key];if(!n||!G)return;e.preventDefault();sel=G.days[Math.max(0,Math.min(G.days.length-1,G.days.indexOf(G.day)+n))];draw()};
-const ro=new ResizeObserver(draw);ro.observe($('ch'));
+const ro=new ResizeObserver(draw);ro.observe($('ch'));ro.observe($('chv'));
 
 function stop(){edit=null;dT=mT=false;$('fp').reset();$('ft').textContent='Registar peso';$('save').textContent='Guardar peso';$('cancel').hidden=true;defaults()}
 $('cancel').onclick=()=>{stop();$('msg').textContent=''};
@@ -224,19 +282,19 @@ $('fc').onsubmit=async e=>{e.preventDefault();const M=$('cmsg');if(off(M))return
 $('fh').onsubmit=async e=>{e.preventDefault();const v=num($('alt').value);
  if(!(v>=120&&v<=230)){$('hmsg').textContent='Escreve a altura em cm, entre 120 e 230.';$('alt').focus();return}
  try{await db.doc('config/plano').set({...C,altura:v});toast('Altura guardada.')}catch{$('hmsg').textContent='Não ficou guardado. Tenta de novo.'}};
-$('copy').onclick=async()=>{const t=['Data\tMomento\tPeso (kg)\tNota',...P.map(p=>[p.data,nome[p.momento],nf(p.kg),p.nota||''].join('\t')),'','Toma'+(C.med?' '+C.med:'')+'\tUnidades',...[...T].sort((a,b)=>a.data<b.data?-1:1).map(t=>t.data+'\t'+(t.estado==='falhada'?'não tomada':t.un?nf(t.un):'tomada')),'',['Análises',...M.map(m=>m[1]+' ('+m[2]+')')].join('\t'),...A.map(a=>[a.data,...M.map(m=>typeof a[m[0]]==='number'?nf(a[m[0]],1):'')].join('\t')),'','Corrida\tkm\tTempo\tRitmo (/km)\tFC média (bpm)',...K.map(k=>[k.data,nf(k.km),dur(k.seg),dur(k.seg/k.km),k.fc||''].join('\t'))].join('\n');
+$('copy').onclick=async()=>{const t=['Data\tMomento\tPeso (kg)\tNota',...P.map(p=>[p.data,nome[p.momento],nf(p.kg),p.nota||''].join('\t')),'','Toma'+(C.med?' '+C.med:'')+'\tUnidades',...[...T].sort((a,b)=>a.data<b.data?-1:1).map(t=>t.data+'\t'+(t.estado==='falhada'?'não tomada':t.un?nf(t.un):'tomada')),'',['Análises',...M.map(m=>m[1]+' ('+m[2]+')')].join('\t'),...A.map(a=>[a.data,...M.map(m=>typeof a[m[0]]==='number'?nf(a[m[0]],1):'')].join('\t')),'','Corrida\tkm\tTempo\tRitmo (/km)\tFC média (bpm)',...K.map(k=>[k.data,nf(k.km),dur(k.seg),dur(k.seg/k.km),k.fc||''].join('\t')),'','Sinais vitais\tHora\tTensão máxima (mmHg)\tTensão mínima (mmHg)\tFrequência cardíaca (bpm)\tNota',...V.map(v=>[v.data,v.hora,v.sis||'',v.dias||'',v.fc||'',v.nota||''].join('\t'))].join('\n');
  try{await navigator.clipboard.writeText(t);toast('Copiado. Podes colar numa mensagem.')}catch{toast('Este ecrã não deixou copiar.')}};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){defaults();render()}});
 function fillC(){for(const[i,k]of[['c1','meta1'],['c2','meta2'],['ca','altura'],['cu','un'],['cm','mg'],['cn','med']])if(document.activeElement!==$(i))$(i).value=C[k]===''||C[k]==null?'':k==='med'?C.med:nf(C[k]);if(document.activeElement!==$('tun'))$('tun').value=C.un?nf(C.un):''}
 
 // Dados guardados só neste telemóvel (localStorage), no formato {colecao:{id:registo}}.
-const CHAVE='aplica-o:saude',COLS=['pesos','tomas','analises','corridas','config'];
+const CHAVE='aplica-o:saude',COLS=['pesos','tomas','analises','corridas','sinais','config'];
 const vazio=()=>Object.fromEntries(COLS.map(c=>[c,{}]));
 let B=vazio();
 const ler=()=>{try{const x=JSON.parse(localStorage.getItem(CHAVE));return x?limpar(x).dados:null}catch{return null}};
 const gravar=x=>{localStorage.setItem(CHAVE,JSON.stringify(x));B=x;mostrar()};
 function mostrar(){const l=c=>Object.entries(B[c]).map(([id,r])=>({...r,id}));
- ready=1;P=l('pesos');T=l('tomas');A=l('analises');K=l('corridas');C={...C0,...B.config.plano};$('fh').hidden=!!C.altura;$('chi').style.display=C.altura?'':'none';fillC();render();analises()}
+ ready=1;P=l('pesos');T=l('tomas');A=l('analises');K=l('corridas');V=l('sinais');C={...C0,...B.config.plano};$('fh').hidden=!!C.altura;$('chi').style.display=C.altura?'':'none';fillC();render();sinais();analises()}
 db={doc:p=>{const[c,id]=p.split('/');return{
  async set(v){gravar({...B,[c]:{...B[c],[id]:v}})},
  async delete(){const{[id]:_,...r}=B[c];gravar({...B,[c]:r})}}}};
@@ -249,6 +307,7 @@ function limpar(x){const dados=vazio();let maus=0;
   tomas:(id,r)=>dia(r.data)&&id===r.data&&['tomada','falhada'].includes(r.estado)&&{data:r.data,estado:r.estado,un:n(r.un,0,1000)?r.un:''},
   analises:(id,r)=>{if(id!==r.data||!(dia(id)||/^\d{4}(-(0[1-9]|1[0-2]))?$/.test(id)))return;const o={data:id};for(const[k,,,a,b]of M)if(n(r[k],a,b))o[k]=r[k];return Object.keys(o).length>1&&o},
   corridas:(id,r)=>{if(!/^[\w-]{1,40}$/.test(id)||!dia(r.data)||!n(r.km,.01,300)||!n(r.seg,1,2e5))return;const o={data:r.data,hora:/^\d\d:\d\d$/.test(r.hora)?r.hora:'',km:r.km,seg:r.seg};for(const[k,a,b]of[['fc',30,250],['kcal',1,20000],['elev',0,10000]])if(n(r[k],a,b))o[k]=r[k];return o},
+  sinais:(id,r)=>{if(!/^[\w-]{1,40}$/.test(id)||!dia(r.data)||!/^([01]\d|2[0-3]):[0-5]\d$/.test(r.hora))return;const o={data:r.data,hora:r.hora,nota:String(r.nota??'').slice(0,120)};for(const[,k,,a,b]of VF)if(r[k]!==undefined){if(!n(r[k],a,b)||!Number.isInteger(r[k]))return;o[k]=r[k]}return(o.sis?o.sis>o.dias:!o.dias&&o.fc)&&o},
   config:(id,r)=>{if(id!=='plano')return;const o={med:String(r.med??'').slice(0,40)};for(const[k,a,b]of[['meta1',30,300],['meta2',30,300],['altura',120,230],['un',.01,1000],['mg',.01,1000]])o[k]=n(r[k],a,b)?r[k]:'';return o}};
  for(const c of COLS)for(const[id,r]of Object.entries(x?.[c]??{})){const v=r&&typeof r==='object'&&R[c](id,r);if(v)dados[c][id]=v;else maus++}
  return{dados,maus}}
@@ -260,10 +319,10 @@ function antigos(){const d=vazio();try{const x=JSON.parse(localStorage.getItem('
 
 $('fi').onsubmit=e=>{e.preventDefault();const m=$('imsg');let x;
  try{x=JSON.parse($('dados').value)}catch{m.textContent='Este texto não está completo. Copia-o todo e tenta de novo.';return}
- const{dados,maus}=limpar(x),q=COLS.slice(0,4).map(c=>Object.keys(dados[c]).length);
+ const{dados,maus}=limpar(x),q=COLS.slice(0,5).map(c=>Object.keys(dados[c]).length);
  if(maus||!(q.some(Boolean)||dados.config.plano)){m.textContent=maus?`Há ${maus} registo(s) com valores inválidos. Nada foi importado.`:'Não encontrei dados neste texto.';return}
  try{gravar(Object.fromEntries(COLS.map(c=>[c,{...B[c],...dados[c]}])))}catch{m.textContent='Não ficou guardado. Tenta de novo.';return}
- $('dados').value='';m.textContent=`Importado: ${q[0]} pesos, ${q[1]} tomas, ${q[2]} análises e ${q[3]} corridas.`};
+ $('dados').value='';m.textContent=`Importado: ${q[0]} pesos, ${q[1]} tomas, ${q[2]} análises, ${q[3]} corridas e ${q[4]} avaliações de sinais vitais.`};
 $('copia').onclick=async()=>{const t=JSON.stringify(B);try{await navigator.clipboard.writeText(t);$('imsg').textContent='Cópia feita. Cola-a num sítio privado.'}catch{$('dados').value=t;$('imsg').textContent='Seleciona e copia o texto da caixa.'}};
 addEventListener('storage',e=>{if(e.key===CHAVE){B=ler()??vazio();mostrar()}});
 
