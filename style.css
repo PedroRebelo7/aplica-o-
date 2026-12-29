@@ -105,3 +105,7 @@ nav [aria-current]{color:var(--ink);font-weight:600;border-top-color:var(--hot)}
 #vult .urg{margin-top:16px;padding:12px 14px;border-radius:10px;border:2px solid var(--dia);color:var(--ink);font-size:16px}
 #vhist .row>:first-child{display:flex;gap:4px 12px;align-items:baseline;flex-wrap:wrap}#vhist b{font-size:21px;font-weight:600}#vhist small{flex-basis:100%;font-size:14px;color:var(--dim)}
 nav button{line-height:1.2}
+
+/* Medicação diária */
+.med+.med{margin-top:28px}.med h3{margin:0;font-size:21px;font-weight:600;overflow-wrap:anywhere}.med .row:first-of-type{margin-top:12px}
+.med details{margin-top:0}.med details>button,#diarias .row button:not(.go){background:var(--soft)}

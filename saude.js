@@ -13,7 +13,7 @@ const fd=(s,o={day:'numeric',month:'short'})=>D(s).toLocaleDateString('pt-PT',o)
 const today=()=>iso(new Date());
 const nome={deitar:'ao deitar',levantar:'ao levantar'};
 const C0={meta1:'',meta2:'',altura:'',un:'',mg:'',med:''};
-let db=null,A=[],aEdit=null,aPdf=false,K=[],kEdit=null,V=[],vEdit=null,vT=false,P=[],T=[],C={...C0},ready=0,edit=null,dT=false,mT=false,tT=false,timer;
+let db=null,A=[],aEdit=null,aPdf=false,K=[],kEdit=null,V=[],MD=[],TD=[],vEdit=null,vT=false,P=[],T=[],C={...C0},ready=0,edit=null,dT=false,mT=false,tT=false,timer;
 // [id do campo, chave, nome, mínimo e máximo plausíveis]
 const VF=[['vsis','sis','tensão máxima',50,300],['vdias','dias','tensão mínima',20,200],['vfc','fc','frequência cardíaca',20,250]];
 const ord=p=>D(p.data).getTime()+(p.momento==='deitar'?.45:-.2)*DAY;
@@ -61,7 +61,19 @@ function render(){
  $('tomas').innerHTML=rows.map(x=>x.p?`<div class="row"><span>${fd(x.data)}: tomaste?</span><button class="go" data-ok="${esc(x.data)}">Tomei</button><button data-no="${esc(x.data)}">Não</button></div>`:`<div class="row"><span>${fd(x.data)}: ${x.estado==='falhada'?'não tomada':x.un?nf(x.un)+' un':'tomada'}</span><button data-dt="${esc(x.id)}">Apagar</button></div>`).join('');
  // historico
  $('hist').innerHTML=[...P].reverse().map(p=>`<div class="row"><div><b>${nf(p.kg)} kg</b><span>${fd(p.data)}, ${nome[p.momento]||''}</span>${p.nota?`<small>${esc(p.nota)}</small>`:''}</div><button data-ed="${esc(p.id)}">Editar</button><button data-dp="${esc(p.id)}">Apagar</button></div>`).join('')||'<p class="dim">Os pesos que guardares aparecem aqui.</p>';
- draw();corridas()}
+ draw();corridas();diarias()}
+
+// medicação diária: uma toma por dia. Depois da meia-noite, a toma ao deitar ainda é a da véspera.
+const quando={deitar:'ao deitar',levantar:'ao levantar',almoco:'ao almoço',jantar:'ao jantar'};
+const diaDe=m=>m.momento==='deitar'&&new Date().getHours()<4?add(today(),-1):today();
+function diarias(){const abertas=new Set([...document.querySelectorAll('#diarias details[open]')].map(e=>e.dataset.h));
+ $('diarias').innerHTML=[...MD].sort((a,b)=>a.id<b.id?-1:1).map(m=>{
+  const h=diaDe(m),ds=[];for(let d=h;d>=m.inicio&&ds.length<30;d=add(d,-1))ds.push(d);if(!ds.length)ds.push(h);
+  const est=d=>TD.find(t=>t.med===m.id&&t.data===d)?.estado,quem=d=>d===today()?'Hoje':d===add(today(),-1)?'Ontem':fd(d);
+  const linha=d=>{const e=est(d),k=`data-m="${esc(m.id)}" data-d="${esc(d)}"`;return`<div class="row"><span>${quem(d)}: ${e?e==='tomada'?'tomada':'não tomada':d===h?'por registar':'tomaste?'}</span>${e?`<button ${k} data-a="apagar">Apagar</button>`:`<button class="go" ${k} data-a="tomada">Tomei</button><button ${k} data-a="falhada">Não</button>`}</div>`};
+  // À vista: o dia de hoje e a véspera, se ainda estiver por registar.
+  const n=ds[1]&&!est(ds[1])?2:1,resto=ds.slice(n);
+  return`<article class="med"><h3>${esc(m.nome)}</h3><p class="dim">1 toma por dia, ${quando[m.momento]}</p>${ds.slice(0,n).map(linha).join('')}<details data-h="${esc(m.id)}"${abertas.has(m.id)?' open':''}><summary>Dias anteriores</summary>${resto.map(linha).join('')||'<p class="dim">Os dias anteriores aparecem aqui.</p>'}<button data-m="${esc(m.id)}" data-a="remover">Remover esta medicação</button></details></article>`}).join('')||'<p class="dim">As medicações que tomas todos os dias aparecem aqui.</p>'}
 
 // corridas: {data, hora, km, seg, fc, kcal, elev}
 const KF=['kdia','khora','kkm','ktempo','kfc','kcal','kelev'];
@@ -269,6 +281,15 @@ $('apdff').onchange=async()=>{const f=$('apdff').files[0],m=$('apdfm');if(!f)ret
  finally{$('apdf').disabled=false;$('apdff').value=''}};
 async function toma(data,estado,un){const o=T.find(t=>t.id===data);try{await db.doc('tomas/'+data).set({data,estado,un});toast(estado==='tomada'?'Toma registada.':'Marcada como não tomada.',()=>o?db.doc('tomas/'+data).set(strip(o)):db.doc('tomas/'+data).delete());return true}catch{toast('Não ficou guardado. Tenta de novo.')}}
 $('tomas').onclick=e=>{const d=e.target.dataset;if(d.ok)toma(d.ok,'tomada',C.un);else if(d.no)toma(d.no,'falhada',0);else if(d.dt){const t=T.find(x=>x.id===d.dt);if(t)del('tomas',t)}};
+$('diarias').onclick=async e=>{const{m,d,a}=e.target.dataset,med=MD.find(x=>x.id===m);if(!a||!med)return;
+ if(a==='remover'){const ts=TD.filter(t=>t.med===m),sem=Object.fromEntries(Object.entries(B.tomasdiarias).filter(([,t])=>t.med!==m)),{[m]:_,...ms}=B.diarias;
+  try{gravar({...B,diarias:ms,tomasdiarias:sem});toast('Medicação removida.',async()=>gravar({...B,diarias:{...B.diarias,[m]:strip(med)},tomasdiarias:{...B.tomasdiarias,...Object.fromEntries(ts.map(t=>[t.id,strip(t)]))}}))}catch{toast('Não foi possível apagar. Tenta de novo.')}return}
+ const id=m+'_'+d;if(a==='apagar'){const t=TD.find(x=>x.id===id);if(t)del('tomasdiarias',t);return}
+ try{await db.doc('tomasdiarias/'+id).set({med:m,data:d,estado:a});toast(a==='tomada'?'Toma registada.':'Marcada como não tomada.',()=>db.doc('tomasdiarias/'+id).delete())}catch{toast('Não ficou guardado. Tenta de novo.')}};
+$('fd2').onsubmit=async e=>{e.preventDefault();const M=$('dmsg');if(off(M))return;const n=$('dnome').value.trim(),momento=$('dmom').value;
+ if(!n){M.textContent='Escreve o nome e a dose.';$('dnome').focus();return}
+ if(MD.some(m=>m.nome.toLowerCase()===n.toLowerCase())){M.textContent='Essa medicação já está na lista.';return}
+ try{await db.doc('diarias/'+Date.now().toString(36)).set({nome:n,momento,inicio:diaDe({momento})});M.textContent='';$('fd2').reset();$('dnova').open=false;toast('Medicação guardada.')}catch{M.textContent='Não ficou guardado. Tenta de novo.'}};
 $('ft2').onsubmit=async e=>{e.preventDefault();const M=$('tmsg');if(off(M))return;defaults();const u=num($('tun').value),d=$('tdia').value;
  if(!(u>0)){M.textContent='Escreve as unidades da toma.';return}if(!d||d>today()){M.textContent='Escolhe uma data até hoje.';return}
  const near=T.find(t=>t.estado==='tomada'&&t.data!==d&&Math.abs(diff(t.data,d))<3);
@@ -282,19 +303,19 @@ $('fc').onsubmit=async e=>{e.preventDefault();const M=$('cmsg');if(off(M))return
 $('fh').onsubmit=async e=>{e.preventDefault();const v=num($('alt').value);
  if(!(v>=120&&v<=230)){$('hmsg').textContent='Escreve a altura em cm, entre 120 e 230.';$('alt').focus();return}
  try{await db.doc('config/plano').set({...C,altura:v});toast('Altura guardada.')}catch{$('hmsg').textContent='Não ficou guardado. Tenta de novo.'}};
-$('copy').onclick=async()=>{const t=['Data\tMomento\tPeso (kg)\tNota',...P.map(p=>[p.data,nome[p.momento],nf(p.kg),p.nota||''].join('\t')),'','Toma'+(C.med?' '+C.med:'')+'\tUnidades',...[...T].sort((a,b)=>a.data<b.data?-1:1).map(t=>t.data+'\t'+(t.estado==='falhada'?'não tomada':t.un?nf(t.un):'tomada')),'',['Análises',...M.map(m=>m[1]+' ('+m[2]+')')].join('\t'),...A.map(a=>[a.data,...M.map(m=>typeof a[m[0]]==='number'?nf(a[m[0]],1):'')].join('\t')),'','Corrida\tkm\tTempo\tRitmo (/km)\tFC média (bpm)',...K.map(k=>[k.data,nf(k.km),dur(k.seg),dur(k.seg/k.km),k.fc||''].join('\t')),'','Sinais vitais\tHora\tTensão máxima (mmHg)\tTensão mínima (mmHg)\tFrequência cardíaca (bpm)\tNota',...V.map(v=>[v.data,v.hora,v.sis||'',v.dias||'',v.fc||'',v.nota||''].join('\t'))].join('\n');
+$('copy').onclick=async()=>{const t=['Data\tMomento\tPeso (kg)\tNota',...P.map(p=>[p.data,nome[p.momento],nf(p.kg),p.nota||''].join('\t')),'','Toma'+(C.med?' '+C.med:'')+'\tUnidades',...[...T].sort((a,b)=>a.data<b.data?-1:1).map(t=>t.data+'\t'+(t.estado==='falhada'?'não tomada':t.un?nf(t.un):'tomada')),'','Medicação diária\tData\tToma',...MD.flatMap(m=>[`${m.nome} (${quando[m.momento]})`,...TD.filter(t=>t.med===m.id).sort((a,b)=>a.data<b.data?-1:1).map(t=>['',t.data,t.estado==='falhada'?'não tomada':'tomada'].join('\t'))]),'',['Análises',...M.map(m=>m[1]+' ('+m[2]+')')].join('\t'),...A.map(a=>[a.data,...M.map(m=>typeof a[m[0]]==='number'?nf(a[m[0]],1):'')].join('\t')),'','Corrida\tkm\tTempo\tRitmo (/km)\tFC média (bpm)',...K.map(k=>[k.data,nf(k.km),dur(k.seg),dur(k.seg/k.km),k.fc||''].join('\t')),'','Sinais vitais\tHora\tTensão máxima (mmHg)\tTensão mínima (mmHg)\tFrequência cardíaca (bpm)\tNota',...V.map(v=>[v.data,v.hora,v.sis||'',v.dias||'',v.fc||'',v.nota||''].join('\t'))].join('\n');
  try{await navigator.clipboard.writeText(t);toast('Copiado. Podes colar numa mensagem.')}catch{toast('Este ecrã não deixou copiar.')}};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){defaults();render()}});
 function fillC(){for(const[i,k]of[['c1','meta1'],['c2','meta2'],['ca','altura'],['cu','un'],['cm','mg'],['cn','med']])if(document.activeElement!==$(i))$(i).value=C[k]===''||C[k]==null?'':k==='med'?C.med:nf(C[k]);if(document.activeElement!==$('tun'))$('tun').value=C.un?nf(C.un):''}
 
 // Dados guardados só neste telemóvel (localStorage), no formato {colecao:{id:registo}}.
-const CHAVE='aplica-o:saude',COLS=['pesos','tomas','analises','corridas','sinais','config'];
+const CHAVE='aplica-o:saude',COLS=['pesos','tomas','analises','corridas','sinais','config','diarias','tomasdiarias'];
 const vazio=()=>Object.fromEntries(COLS.map(c=>[c,{}]));
 let B=vazio();
 const ler=()=>{try{const x=JSON.parse(localStorage.getItem(CHAVE));return x?limpar(x).dados:null}catch{return null}};
 const gravar=x=>{localStorage.setItem(CHAVE,JSON.stringify(x));B=x;mostrar()};
 function mostrar(){const l=c=>Object.entries(B[c]).map(([id,r])=>({...r,id}));
- ready=1;P=l('pesos');T=l('tomas');A=l('analises');K=l('corridas');V=l('sinais');C={...C0,...B.config.plano};$('fh').hidden=!!C.altura;$('chi').style.display=C.altura?'':'none';fillC();render();sinais();analises()}
+ ready=1;P=l('pesos');T=l('tomas');A=l('analises');K=l('corridas');V=l('sinais');MD=l('diarias');TD=l('tomasdiarias');C={...C0,...B.config.plano};$('fh').hidden=!!C.altura;$('chi').style.display=C.altura?'':'none';fillC();render();sinais();analises()}
 db={doc:p=>{const[c,id]=p.split('/');return{
  async set(v){gravar({...B,[c]:{...B[c],[id]:v}})},
  async delete(){const{[id]:_,...r}=B[c];gravar({...B,[c]:r})}}}};
@@ -308,6 +329,8 @@ function limpar(x){const dados=vazio();let maus=0;
   analises:(id,r)=>{if(id!==r.data||!(dia(id)||/^\d{4}(-(0[1-9]|1[0-2]))?$/.test(id)))return;const o={data:id};for(const[k,,,a,b]of M)if(n(r[k],a,b))o[k]=r[k];return Object.keys(o).length>1&&o},
   corridas:(id,r)=>{if(!/^[\w-]{1,40}$/.test(id)||!dia(r.data)||!n(r.km,.01,300)||!n(r.seg,1,2e5))return;const o={data:r.data,hora:/^\d\d:\d\d$/.test(r.hora)?r.hora:'',km:r.km,seg:r.seg};for(const[k,a,b]of[['fc',30,250],['kcal',1,20000],['elev',0,10000]])if(n(r[k],a,b))o[k]=r[k];return o},
   sinais:(id,r)=>{if(!/^[\w-]{1,40}$/.test(id)||!dia(r.data)||!/^([01]\d|2[0-3]):[0-5]\d$/.test(r.hora))return;const o={data:r.data,hora:r.hora,nota:String(r.nota??'').slice(0,120)};for(const[,k,,a,b]of VF)if(r[k]!==undefined){if(!n(r[k],a,b)||!Number.isInteger(r[k]))return;o[k]=r[k]}return(o.sis?o.sis>o.dias:!o.dias&&o.fc)&&o},
+  diarias:(id,r)=>/^[a-z0-9]{1,20}$/.test(id)&&typeof r.nome==='string'&&r.nome.trim()&&Object.hasOwn(quando,r.momento)&&dia(r.inicio)&&{nome:r.nome.trim().slice(0,80),momento:r.momento,inicio:r.inicio},
+  tomasdiarias:(id,r)=>dia(r.data)&&/^[a-z0-9]{1,20}$/.test(r.med)&&id===r.med+'_'+r.data&&['tomada','falhada'].includes(r.estado)&&{med:r.med,data:r.data,estado:r.estado},
   config:(id,r)=>{if(id!=='plano')return;const o={med:String(r.med??'').slice(0,40)};for(const[k,a,b]of[['meta1',30,300],['meta2',30,300],['altura',120,230],['un',.01,1000],['mg',.01,1000]])o[k]=n(r[k],a,b)?r[k]:'';return o}};
  for(const c of COLS)for(const[id,r]of Object.entries(x?.[c]??{})){const v=r&&typeof r==='object'&&R[c](id,r);if(v)dados[c][id]=v;else maus++}
  return{dados,maus}}
@@ -319,10 +342,10 @@ function antigos(){const d=vazio();try{const x=JSON.parse(localStorage.getItem('
 
 $('fi').onsubmit=e=>{e.preventDefault();const m=$('imsg');let x;
  try{x=JSON.parse($('dados').value)}catch{m.textContent='Este texto não está completo. Copia-o todo e tenta de novo.';return}
- const{dados,maus}=limpar(x),q=COLS.slice(0,5).map(c=>Object.keys(dados[c]).length);
+ const{dados,maus}=limpar(x),q=[...COLS.slice(0,5),'diarias','tomasdiarias'].map(c=>Object.keys(dados[c]).length);
  if(maus||!(q.some(Boolean)||dados.config.plano)){m.textContent=maus?`Há ${maus} registo(s) com valores inválidos. Nada foi importado.`:'Não encontrei dados neste texto.';return}
  try{gravar(Object.fromEntries(COLS.map(c=>[c,{...B[c],...dados[c]}])))}catch{m.textContent='Não ficou guardado. Tenta de novo.';return}
- $('dados').value='';m.textContent=`Importado: ${q[0]} pesos, ${q[1]} tomas, ${q[2]} análises, ${q[3]} corridas e ${q[4]} avaliações de sinais vitais.`};
+ $('dados').value='';m.textContent=`Importado: ${q[0]} pesos, ${q[1]} tomas, ${q[2]} análises, ${q[3]} corridas, ${q[4]} avaliações de sinais vitais e ${q[5]} medicações diárias (${q[6]} tomas).`};
 $('copia').onclick=async()=>{const t=JSON.stringify(B);try{await navigator.clipboard.writeText(t);$('imsg').textContent='Cópia feita. Cola-a num sítio privado.'}catch{$('dados').value=t;$('imsg').textContent='Seleciona e copia o texto da caixa.'}};
 addEventListener('storage',e=>{if(e.key===CHAVE){B=ler()??vazio();mostrar()}});
 

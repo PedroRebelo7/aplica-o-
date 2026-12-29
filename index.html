@@ -106,6 +106,13 @@
 <div id="tomas"></div>
 <form id="ft2" novalidate><label>Data da toma<input type="date" id="tdia"></label><label>Unidades (un)<input id="tun" inputmode="decimal"></label><button class="go wide">Registar toma</button><p id="tmsg" class="wide" role="status"></p></form>
 </div></section>
+<section class="band"><div class="in">
+<h2>Medicação diária</h2>
+<div id="diarias"></div>
+<details id="dnova"><summary>Acrescentar medicação diária</summary>
+<form id="fd2" novalidate><label class="wide">Nome e dose<input id="dnome" maxlength="80" autocomplete="off"></label><label class="wide">Quando tomas<select id="dmom"><option value="deitar">Ao deitar</option><option value="levantar">Ao levantar</option><option value="almoco">Ao almoço</option><option value="jantar">Ao jantar</option></select></label><button class="go wide">Guardar medicação</button><p id="dmsg" class="wide" role="status"></p></form>
+</details>
+</div></section>
 </main>
 <main id="corridas" class="ecra" aria-label="Corridas" hidden>
 <section class="band"><div class="in">
