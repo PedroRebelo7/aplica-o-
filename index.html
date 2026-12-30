@@ -75,12 +75,15 @@
 <form id="fv" novalidate>
 <label>Tensão máxima (sistólica), mmHg<input id="vsis" inputmode="numeric" maxlength="3" placeholder="Ex.: 120" autocomplete="off"></label>
 <label>Tensão mínima (diastólica), mmHg<input id="vdias" inputmode="numeric" maxlength="3" placeholder="Ex.: 80" autocomplete="off"></label>
-<label class="wide">Frequência cardíaca, bpm<input id="vfc" inputmode="numeric" maxlength="3" placeholder="Ex.: 65" autocomplete="off"></label>
+<label>Frequência cardíaca, bpm<input id="vfc" inputmode="numeric" maxlength="3" placeholder="Ex.: 65" autocomplete="off"></label>
+<label>Saturação de oxigénio, %<input id="vspo2" inputmode="numeric" maxlength="3" placeholder="Ex.: 98" autocomplete="off"></label>
+<label>Glicemia capilar, mg/dL<input id="vgli" inputmode="numeric" maxlength="3" placeholder="Ex.: 95" autocomplete="off"></label>
+<label>Temperatura, °C<input id="vtemp" inputmode="decimal" maxlength="4" placeholder="Ex.: 36,5" autocomplete="off"></label>
 <label>Data<input id="vdata" type="date"></label><label>Hora<input id="vhora" type="time"></label>
-<label class="wide">Nota (opcional)<input id="vnota" maxlength="120" placeholder="Ex.: em repouso, braço esquerdo" autocomplete="off"></label>
+<label class="wide">Nota (opcional)<input id="vnota" maxlength="120" placeholder="Ex.: em repouso, em jejum" autocomplete="off"></label>
 <div class="btns wide"><button class="go" id="vsave">Guardar avaliação</button><button type="button" id="vcancel" hidden style="background:var(--bg)">Cancelar</button></div>
 <p id="vmsg" class="wide" role="status"></p>
-<p class="wide dim">Podes registar só a tensão ou só a frequência cardíaca. Mede sentado, depois de 5 minutos em repouso.</p>
+<p class="wide dim">Preenche só o que mediste. Mede a tensão e a frequência cardíaca sentado, depois de 5 minutos em repouso. Na glicemia, escreve na nota se foi em jejum ou depois de comer.</p>
 </form></div></section>
 <section class="band"><div class="in">
 <h2>Evolução</h2>
@@ -92,7 +95,13 @@
 <svg id="chv" role="img" tabindex="0" aria-label="Gráfico da tensão arterial máxima e mínima. Usa as setas para mudar de avaliação."></svg>
 <h3>Frequência cardíaca, bpm</h3>
 <svg id="chf" role="img" tabindex="0" aria-label="Gráfico da frequência cardíaca. Usa as setas para mudar de avaliação."></svg>
-<p class="dim">Toca nos gráficos para ver cada avaliação. As linhas a tracejado marcam 135 e 85: em casa, uma média a partir daí já é considerada alta.</p>
+<div hidden><h3>Saturação de oxigénio, %</h3>
+<svg id="cho" role="img" tabindex="0" aria-label="Gráfico da saturação de oxigénio. Usa as setas para mudar de avaliação."></svg></div>
+<div hidden><h3>Glicemia capilar, mg/dL</h3>
+<svg id="chg" role="img" tabindex="0" aria-label="Gráfico da glicemia capilar. Usa as setas para mudar de avaliação."></svg></div>
+<div hidden><h3>Temperatura, °C</h3>
+<svg id="cht" role="img" tabindex="0" aria-label="Gráfico da temperatura. Usa as setas para mudar de avaliação."></svg></div>
+<p class="dim">Toca nos gráficos para ver cada avaliação. As linhas a tracejado marcam: na tensão, 135 e 85 (em casa, uma média a partir daí já é considerada alta); na saturação, 95 (abaixo é menos do que o normal); na glicemia, 70 (abaixo é baixa); na temperatura, 38 (a partir daí é febre).</p>
 </div></section>
 <section class="band soft"><div class="in">
 <h2>Histórico</h2><div id="vhist"></div>

@@ -97,8 +97,8 @@ nav [aria-current]{color:var(--ink);font-weight:600;border-top-color:var(--hot)}
 #apdfr{background:var(--soft);border-radius:10px;padding:12px 14px}#apdfr p+p{margin-top:8px}#apdfr p:first-child{font-weight:600}
 
 /* Sinais vitais */
-#sinais h3{margin:0;font-size:16px;font-weight:500}#sinais svg+h3{margin-top:18px}
-#chv,#chf{display:block;width:100%;touch-action:pan-y;cursor:pointer}#chv{height:260px}#chf{height:180px}#chv text,#chf text{font:14px Saira,sans-serif;fill:var(--dim)}
+#sinais h3{margin:0;font-size:16px;font-weight:500}#sinais svg+h3,#sinais svg+div{margin-top:18px}#sinais div+div>h3:has(+svg){margin-top:18px}
+#sinais svg{display:block;width:100%;touch-action:pan-y;cursor:pointer}#chv{height:260px}#sinais svg:not(#chv){height:180px}#sinais svg text{font:14px Saira,sans-serif;fill:var(--dim)}
 #fv{align-items:end}#vmsg{font-weight:500}
 #vult b{display:block;white-space:nowrap;font-size:clamp(26px,8.2vw,48px);line-height:1.15;font-weight:600}#vult b small{font-size:14px;font-weight:400;color:var(--dim);margin-left:4px}
 #vult p{font-size:14px;color:var(--dim)}#vult .st{color:var(--ink);font-weight:600}#vult .al{color:var(--dia)}
